@@ -1,0 +1,2825 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>今日爆點製造機：社群小編模擬器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", "Segoe UI", Roboto, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+      transition: background 0.6s ease, box-shadow 0.5s ease;
+    }
+
+    .font-mono-tech {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    body.stage-calm {
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.18) 0%, transparent 48%),
+        radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.12) 0%, transparent 50%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      box-shadow: none;
+    }
+
+    body.stage-amber {
+      background-image:
+        radial-gradient(circle at 50% 15%, rgba(245, 158, 11, 0.22) 0%, transparent 55%),
+        radial-gradient(circle at 85% 85%, rgba(244, 63, 94, 0.12) 0%, transparent 50%);
+      box-shadow: inset 0 0 60px rgba(245, 158, 11, 0.12);
+    }
+
+    body.stage-crisis {
+      background-image:
+        radial-gradient(circle at 50% 20%, rgba(225, 29, 72, 0.3) 0%, transparent 60%),
+        radial-gradient(circle at 15% 85%, rgba(159, 18, 57, 0.24) 0%, transparent 55%);
+      box-shadow: inset 0 0 95px rgba(225, 29, 72, 0.45);
+    }
+
+    body.stage-emerald {
+      background-image:
+        radial-gradient(circle at 25% 15%, rgba(16, 185, 129, 0.22) 0%, transparent 52%),
+        radial-gradient(circle at 80% 85%, rgba(56, 189, 248, 0.14) 0%, transparent 52%);
+      box-shadow: inset 0 0 70px rgba(16, 185, 129, 0.16);
+    }
+
+    .halftone-bg {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
+      background-size: 12px 12px;
+    }
+
+    @keyframes dispatchSlide {
+      0% { opacity: 0; transform: translateY(18px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .dispatch-enter { animation: dispatchSlide 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes actorEnterLeft {
+      0% { opacity: 0; transform: translateX(-24px) scale(0.94); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes actorEnterRight {
+      0% { opacity: 0; transform: translateX(24px) scale(0.94); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .actor-left { animation: actorEnterLeft 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .actor-right { animation: actorEnterRight 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes charBreathe {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-3px) scaleY(1.015); }
+    }
+    .char-breathe { transform-origin: bottom center; animation: charBreathe 3s ease-in-out infinite; }
+
+    @keyframes stageShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-6px) rotate(-0.4deg); }
+      30% { transform: translateX(6px) rotate(0.4deg); }
+      45% { transform: translateX(-5px); }
+      60% { transform: translateX(5px); }
+      75% { transform: translateX(-2px); }
+    }
+    .stage-shake { animation: stageShake 0.55s ease-in-out; }
+
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(2.4) rotate(-20deg); }
+      65% { opacity: 1; transform: scale(0.92) rotate(-6deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-8deg); }
+    }
+    .stamp-slam { animation: stampSlam 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes redPenSweep {
+      0% { background-size: 0% 100%; box-shadow: 0 0 0 rgba(244, 63, 94, 0); }
+      100% { background-size: 100% 100%; box-shadow: 0 0 18px rgba(244, 63, 94, 0.45); }
+    }
+    .red-pen-highlight {
+      background-image: linear-gradient(120deg, rgba(244, 63, 94, 0.36) 0%, rgba(251, 113, 133, 0.42) 100%);
+      background-repeat: no-repeat;
+      background-position: 0 100%;
+      border-bottom: 3px solid #f43f5e;
+      border-radius: 4px;
+      padding: 1px 4px;
+      color: #fff1f2;
+      font-weight: 900;
+      animation: redPenSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .amber-pen-highlight {
+      background-image: linear-gradient(120deg, rgba(245, 158, 11, 0.32) 0%, rgba(251, 191, 36, 0.38) 100%);
+      background-repeat: no-repeat;
+      background-position: 0 100%;
+      border-bottom: 3px solid #f59e0b;
+      border-radius: 4px;
+      padding: 1px 4px;
+      color: #fef3c7;
+      font-weight: 900;
+      animation: redPenSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes commentPop {
+      0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .comment-pop { opacity: 0; animation: commentPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes floatDelta {
+      0% { opacity: 0; transform: translateY(5px); }
+      20% { opacity: 1; transform: translateY(0); }
+      85% { opacity: 1; transform: translateY(-4px); }
+      100% { opacity: 0; transform: translateY(-12px); }
+    }
+    .delta-float { animation: floatDelta 2.2s ease-out forwards; }
+
+    @keyframes tickerMove {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track { display: flex; width: max-content; animation: tickerMove 34s linear infinite; }
+    .ticker-track:hover { animation-play-state: paused; }
+
+    @keyframes danmakuFly {
+      0% { transform: translateX(100vw); opacity: 0.96; }
+      100% { transform: translateX(-120%); opacity: 0.88; }
+    }
+    .danmaku-item {
+      position: fixed;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 45;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      animation: danmakuFly linear forwards;
+    }
+
+    .corkboard-bg {
+      background-color: #1c1917;
+      background-image:
+        radial-gradient(rgba(245, 158, 11, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #18181b; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 999px; }
+  </style>
+</head>
+<body class="stage-calm flex flex-col justify-between selection:bg-amber-400 selection:text-zinc-950">
+
+  <header id="top-hud" class="sticky top-0 z-30 bg-zinc-950/95 backdrop-blur-md border-b border-zinc-800 shadow-lg hidden">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2 sm:py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+          <div id="hud-onair-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-black tracking-wider uppercase bg-rose-500/15 text-rose-400 border border-rose-500/30 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+            <span>ON AIR</span>
+          </div>
+
+          <div class="flex items-center gap-2 bg-zinc-900 border border-amber-400/35 rounded-full pl-1 pr-3 py-0.5 min-w-0 max-w-full sm:max-w-md">
+            <div id="hud-xiaole-avatar" class="w-7 h-7 shrink-0 rounded-full overflow-hidden"></div>
+            <p id="hud-xiaole-os" class="text-[11px] text-zinc-200 truncate">早班進稿中，仔細讀完電報再決定怎麼下標！</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <span id="day-badge" class="px-2.5 py-1 rounded-lg bg-amber-400/15 text-amber-300 font-mono-tech font-bold text-[11px] sm:text-xs border border-amber-400/30">
+            DAY 1/5
+          </span>
+          <button onclick="toggleSound()" class="p-1.5 sm:px-2.5 sm:py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-300 transition" title="切換劇場音效">
+            <span id="sound-icon">🔊</span>
+          </button>
+          <button onclick="openRestartModal()" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] sm:text-xs text-zinc-400 hover:text-white transition">
+            回封面
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 sm:gap-4">
+        <div class="bg-zinc-900/90 rounded-xl px-2.5 py-1.5 border border-zinc-800 relative">
+          <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+            <span class="text-rose-400">📈 觸及 <span class="hidden sm:inline text-[10px] text-amber-300">(KPI 78)</span></span>
+            <div class="flex items-center gap-1 font-mono-tech">
+              <span id="delta-reach" class="text-[10px] font-extrabold"></span>
+              <span id="val-reach" class="text-white text-xs sm:text-sm">38</span><span class="text-zinc-500 text-[10px]">/100</span>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-visible relative">
+            <div id="bar-reach" class="h-full bg-gradient-to-r from-rose-600 to-amber-400 rounded-full transition-all duration-500" style="width: 38%"></div>
+            <div class="absolute -top-0.5 bottom-0 w-0.5 bg-amber-300 shadow-[0_0_6px_#fbbf24]" style="left: 78%" title="總編 KPI 門檻：78"></div>
+          </div>
+        </div>
+
+        <div class="bg-zinc-900/90 rounded-xl px-2.5 py-1.5 border border-zinc-800 relative">
+          <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+            <span class="text-emerald-400">🛡️ 讀者信任 <span class="hidden sm:inline text-[10px] text-emerald-300">(目標 80)</span></span>
+            <div class="flex items-center gap-1 font-mono-tech">
+              <span id="delta-trust" class="text-[10px] font-extrabold"></span>
+              <span id="val-trust" class="text-white text-xs sm:text-sm">60</span><span class="text-zinc-500 text-[10px]">/100</span>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-visible relative">
+            <div id="bar-trust" class="h-full bg-gradient-to-r from-emerald-600 to-teal-400 rounded-full transition-all duration-500" style="width: 60%"></div>
+            <div class="absolute -top-0.5 bottom-0 w-0.5 bg-emerald-300 shadow-[0_0_6px_#34d399]" style="left: 80%" title="讀者信任目標：80"></div>
+          </div>
+        </div>
+
+        <div class="bg-zinc-900/90 rounded-xl px-2.5 py-1.5 border border-zinc-800">
+          <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+            <span class="text-indigo-400">💬 網路風氣</span>
+            <div class="flex items-center gap-1 font-mono-tech">
+              <span id="delta-dialogue" class="text-[10px] font-extrabold"></span>
+              <span id="val-dialogue" class="text-white text-xs sm:text-sm">45</span><span class="text-zinc-500 text-[10px]">/100</span>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+            <div id="bar-dialogue" class="h-full bg-gradient-to-r from-indigo-600 to-sky-400 rounded-full transition-all duration-500" style="width: 45%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-container" class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 z-20 flex flex-col justify-center"></main>
+
+  <footer class="sticky bottom-0 z-30 bg-zinc-950/95 border-t border-zinc-800 text-[11px] sm:text-xs py-1.5 overflow-hidden flex items-center">
+    <div class="bg-amber-400 text-zinc-950 font-black px-2.5 py-0.5 rounded-r-md shrink-0 z-10 tracking-wider uppercase text-[10px]">
+      TODAY'S VIRAL
+    </div>
+    <div class="overflow-hidden flex-1 ml-2.5">
+      <div class="ticker-track text-zinc-400 font-medium gap-10">
+        <span>🎬 本週實習轉正考核目標：5 日結束時「觸及 ≥ 78」且「讀者信任 ≥ 80」（網路風氣 ≥ 80 加頒優質風氣推手）！</span>
+        <span>📰 採訪組原始電報全公開：關鍵樣本數、分母基數與時間戳記均埋在段落中，下標前請務必看清！</span>
+        <span>🖊️ 高仿真陷阱警告：看似專業的【數據觀察】與【現場直擊】標題，也可能暗藏斷章取義盲點！</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="restart-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-zinc-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-zinc-700 dispatch-enter">
+      <h3 class="text-lg font-black text-white mb-2">要返回特刊封面嗎？</h3>
+      <p class="text-sm text-zinc-400 mb-5">目前這輪排班進度將會重置，下次開始會重新抽取 5 道新聞事件。</p>
+      <div class="flex justify-end gap-2.5">
+        <button onclick="closeRestartModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 hover:bg-zinc-800 transition">繼續排班</button>
+        <button onclick="closeRestartModal(); returnToIntro();" class="px-4 py-2 rounded-xl text-sm font-bold bg-amber-400 text-zinc-950 hover:bg-amber-300 transition">返回封面</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SoundFX = {
+      enabled: true,
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+      },
+      tone(freq, type = "sine", dur = 0.12, vol = 0.06, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + dur);
+        } catch (e) {}
+      },
+      tap() { this.tone(580, "triangle", 0.07, 0.05); },
+      publish() {
+        this.tone(523.25, "sine", 0.1, 0.06, 0);
+        this.tone(659.25, "sine", 0.12, 0.06, 0.07);
+        this.tone(783.99, "sine", 0.18, 0.07, 0.14);
+      },
+      alarm() {
+        this.tone(260, "sawtooth", 0.16, 0.06, 0);
+        this.tone(195, "sawtooth", 0.24, 0.07, 0.14);
+      },
+      redPen() {
+        this.tone(440, "square", 0.07, 0.05, 0);
+        this.tone(880, "sine", 0.16, 0.07, 0.06);
+      },
+      relieved() {
+        this.tone(493.88, "sine", 0.12, 0.06, 0);
+        this.tone(659.25, "sine", 0.2, 0.07, 0.1);
+      },
+      fanfare() {
+        this.tone(523.25, "triangle", 0.13, 0.07, 0);
+        this.tone(659.25, "triangle", 0.13, 0.07, 0.1);
+        this.tone(783.99, "triangle", 0.13, 0.07, 0.2);
+        this.tone(1046.5, "triangle", 0.3, 0.08, 0.3);
+      }
+    };
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      const el = document.getElementById("sound-icon");
+      if (el) el.textContent = SoundFX.enabled ? "🔊" : "🔇";
+      if (SoundFX.enabled) SoundFX.tap();
+    }
+
+    let danmakuTimers = [];
+
+    function clearDanmaku() {
+      danmakuTimers.forEach(id => clearTimeout(id));
+      danmakuTimers = [];
+      document.querySelectorAll(".danmaku-item").forEach(el => el.remove());
+    }
+
+    function launchDanmaku(customTexts = [], type = "positive") {
+      clearDanmaku();
+
+      const pools = {
+        positive: [
+          "給推！脈絡寫得很清楚",
+          "這才是專業媒體該有的水準",
+          "終於有人把數據講明白了",
+          "收藏＋分享，感謝小編查證",
+          "看完這篇學到一課",
+          "理性客觀，值得追蹤"
+        ],
+        crisis: [
+          "標題跟原文落差太大了吧",
+          "關鍵數據怎麼被省略了？",
+          "這樣下標很容易誤導讀者",
+          "建議先查證完整資料再發",
+          "分母跟背景都不寫清楚嗎",
+          "這篇真的有看過原始報告嗎"
+        ],
+        caution: [
+          "不算錯啦，但關鍵細節再補齊一點會更好",
+          "標題有點模糊，看完內文才懂全貌",
+          "這篇還算平衡，不過少了最重要的那個數字",
+          "方向沒錯，但下標可以再精準一點喔",
+          "差一點點就滿分了，建議把條件寫出來",
+          "不算造謠，但滑過去的人可能會誤會"
+        ],
+        salvage: [
+          "願意承認疏失並更正很棒！",
+          "能改過就是好媒體，給推",
+          "止血很及時，透明度過關",
+          "知錯能改加分 👍",
+          "謝謝小編補上完整脈絡",
+          "這態度很負責任"
+        ],
+        coverup: [
+          "逃避問題只會讓大家更失望",
+          "不正面更正說得過去嗎？",
+          "公信力就是這樣一點一滴流失的",
+          "編輯部不打算出來說明嗎？",
+          "已截圖留存，對粉專很失望",
+          "處理態度真的非常不妥"
+        ]
+      };
+
+      const colorMap = {
+        positive: "bg-emerald-950/90 text-emerald-200 border-emerald-400/60",
+        crisis: "bg-rose-950/90 text-rose-200 border-rose-400/60",
+        caution: "bg-amber-950/90 text-amber-200 border-amber-400/60",
+        salvage: "bg-amber-950/90 text-amber-200 border-amber-400/60",
+        coverup: "bg-red-950/95 text-red-100 border-red-500/80"
+      };
+
+      const uniqueTexts = [...new Set([...(customTexts || []), ...(pools[type] || pools.positive)])].slice(0, 6);
+      const lanes = [13, 25, 37, 49, 61, 73];
+
+      uniqueTexts.forEach((text, i) => {
+        const timerId = setTimeout(() => {
+          try {
+            const el = document.createElement("div");
+            el.className = `danmaku-item border ${colorMap[type] || colorMap.positive}`;
+            el.textContent = text;
+            el.style.top = `${lanes[i % lanes.length]}vh`;
+            el.style.animationDuration = `${12.5 + (i % 2) * 2.0}s`;
+            document.body.appendChild(el);
+            el.addEventListener("animationend", () => el.remove());
+          } catch (e) {}
+        }, i * 1500);
+        danmakuTimers.push(timerId);
+      });
+    }
+
+    function getActorSVG(role, mood = "normal", sizeClass = "w-full h-full") {
+      if (role === "xiaole") {
+        let eyes = `<circle cx="81" cy="96" r="4.5" fill="#18181b"/><circle cx="123" cy="96" r="4.5" fill="#18181b"/>`;
+        let mouth = `<path d="M93 116 Q102 123 111 116" fill="none" stroke="#18181b" stroke-width="2.4" stroke-linecap="round"/>`;
+        let fx = "";
+        if (mood === "shocked") {
+          eyes = `<circle cx="81" cy="96" r="6.5" fill="#fff" stroke="#18181b" stroke-width="2.2"/><circle cx="81" cy="96" r="2" fill="#18181b"/><circle cx="123" cy="96" r="6.5" fill="#fff" stroke="#18181b" stroke-width="2.2"/><circle cx="123" cy="96" r="2" fill="#18181b"/>`;
+          mouth = `<path d="M89 120 Q95 113 102 120 Q109 127 115 120" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>`;
+          fx = `<path d="M148 76 C153 84 153 91 148 93 C143 91 143 84 148 76 Z" fill="#38bdf8"/>`;
+        } else if (mood === "relieved") {
+          eyes = `<path d="M73 97 Q81 88 89 97" fill="none" stroke="#18181b" stroke-width="2.8" stroke-linecap="round"/><path d="M115 97 Q123 88 131 97" fill="none" stroke="#18181b" stroke-width="2.8" stroke-linecap="round"/>`;
+          mouth = `<path d="M91 115 Q102 126 113 115" fill="none" stroke="#18181b" stroke-width="2.6" stroke-linecap="round"/>`;
+          fx = `<text x="150" y="54" font-size="17">✨</text>`;
+        }
+        return `<svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="106" r="84" fill="#1e1b4b" stroke="#f59e0b" stroke-width="4"/><path d="M42 192 C46 150 68 140 100 140 C132 140 154 150 158 192 Z" fill="#f59e0b" stroke="#18181b" stroke-width="2.5"/><rect x="91" y="125" width="18" height="20" rx="6" fill="#fed7aa"/><path d="M62 84 C62 56 142 56 142 84 C142 118 124 132 102 132 C80 132 62 118 62 84 Z" fill="#ffedd5" stroke="#18181b" stroke-width="2.4"/><path d="M58 84 C56 46 146 44 146 84 C140 68 128 66 118 76 C112 64 96 64 88 77 C78 65 66 68 58 84 Z" fill="#27272a" stroke="#18181b" stroke-width="2"/>${eyes}${mouth}<rect x="67" y="86" width="28" height="19" rx="5" fill="rgba(255,255,255,0.12)" stroke="#18181b" stroke-width="2.6"/><rect x="109" y="86" width="28" height="19" rx="5" fill="rgba(255,255,255,0.12)" stroke="#18181b" stroke-width="2.6"/><line x1="95" y1="94" x2="109" y2="94" stroke="#18181b" stroke-width="2.6"/><rect x="44" y="80" width="14" height="32" rx="7" fill="#f59e0b" stroke="#18181b" stroke-width="2.4"/><rect x="144" y="80" width="14" height="32" rx="7" fill="#f59e0b" stroke="#18181b" stroke-width="2.4"/>${fx}</svg>`;
+      }
+
+      if (role === "ken") {
+        let brow = `<path d="M70 82 L88 85 M130 82 L112 85" stroke="#18181b" stroke-width="3" stroke-linecap="round"/>`;
+        let mouth = `<path d="M90 116 Q100 122 112 115" fill="none" stroke="#18181b" stroke-width="2.6" stroke-linecap="round"/>`;
+        let prop = `<rect x="136" y="150" width="24" height="28" rx="4" fill="#f59e0b" stroke="#18181b" stroke-width="2"/><text x="148" y="168" text-anchor="middle" fill="#18181b" font-size="9" font-weight="bold">KPI</text>`;
+        let fx = "";
+        if (mood === "excited") {
+          brow = `<path d="M70 79 Q80 73 88 79 M112 79 Q120 73 130 79" fill="none" stroke="#18181b" stroke-width="2.8" stroke-linecap="round"/>`;
+          mouth = `<path d="M88 114 Q100 128 114 114 Z" fill="#fff" stroke="#18181b" stroke-width="2.2"/>`;
+          fx = `<text x="148" y="56" font-size="20">🔥</text>`;
+        } else if (mood === "coffee") {
+          brow = `<path d="M72 81 Q80 77 88 81 M112 81 Q120 77 128 81" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>`;
+          mouth = `<path d="M90 115 Q100 124 112 115" fill="none" stroke="#18181b" stroke-width="2.6" stroke-linecap="round"/>`;
+          prop = `<rect x="134" y="146" width="24" height="32" rx="4" fill="#f4f4f5" stroke="#18181b" stroke-width="2"/><rect x="134" y="143" width="24" height="5" rx="2" fill="#78350f"/><text x="146" y="166" text-anchor="middle" fill="#78350f" font-size="8" font-weight="bold">CAFE</text>`;
+          fx = `<text x="148" y="56" font-size="18">☕</text>`;
+        } else if (mood === "sweat") {
+          brow = `<path d="M70 78 L89 88 M130 78 L111 88" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>`;
+          mouth = `<path d="M88 122 Q100 112 114 122" fill="none" stroke="#18181b" stroke-width="2.6" stroke-linecap="round"/>`;
+          fx = `<text x="148" y="58" font-size="18">💦</text>`;
+        }
+        return `<svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="106" r="84" fill="#27272a" stroke="#fbbf24" stroke-width="4"/><path d="M38 192 C44 148 68 138 100 138 C132 138 156 148 162 192 Z" fill="#18181b" stroke="#09090b" stroke-width="2.5"/><polygon points="82,138 118,138 100,185" fill="#f4f4f5"/><polygon points="96,142 104,142 107,178 100,186 93,178" fill="#be123c"/><rect x="90" y="124" width="20" height="18" rx="4" fill="#fed7aa"/><path d="M62 80 C62 54 138 54 138 80 L136 112 C134 126 116 132 100 132 C84 132 66 126 64 112 Z" fill="#ffedd5" stroke="#18181b" stroke-width="2.4"/><path d="M58 82 C58 42 142 42 142 82 C136 62 122 58 100 58 C78 58 64 62 58 82 Z" fill="#18181b"/><rect x="58" y="80" width="5" height="16" rx="2" fill="#9ca3af"/><rect x="137" y="80" width="5" height="16" rx="2" fill="#9ca3af"/>${brow}<circle cx="80" cy="95" r="4.2" fill="#18181b"/><circle cx="120" cy="95" r="4.2" fill="#18181b"/>${mouth}${prop}${fx}</svg>`;
+      }
+
+      let mouth = `<path d="M92 115 Q100 121 108 115" fill="none" stroke="#18181b" stroke-width="2.4" stroke-linecap="round"/>`;
+      let brow = `<path d="M74 84 Q82 80 89 84 M111 84 Q118 80 126 84" fill="none" stroke="#18181b" stroke-width="2.2" stroke-linecap="round"/>`;
+      let prop = `<g transform="rotate(-28 50 155)"><rect x="42" y="122" width="14" height="58" rx="4" fill="#f43f5e" stroke="#18181b" stroke-width="2.2"/><polygon points="42,122 56,122 49,108" fill="#fecdd3" stroke="#18181b" stroke-width="2"/><polygon points="47,112 51,112 49,108" fill="#e11d48"/></g>`;
+      let fx = "";
+      if (mood === "redpen") {
+        brow = `<path d="M73 80 L89 86 M127 80 L111 86" stroke="#18181b" stroke-width="2.6" stroke-linecap="round"/>`;
+        mouth = `<path d="M91 120 Q100 113 109 120" fill="none" stroke="#e11d48" stroke-width="2.6" stroke-linecap="round"/>`;
+        fx = `<text x="144" y="56" font-size="20">🖊️</text>`;
+      } else if (mood === "approve") {
+        mouth = `<path d="M90 114 Q100 126 110 114 Z" fill="#fb7185" stroke="#18181b" stroke-width="2"/>`;
+        fx = `<text x="146" y="56" font-size="19">✅</text>`;
+      } else if (mood === "sigh") {
+        mouth = `<ellipse cx="100" cy="118" rx="4.5" ry="3.5" fill="#9f1239"/>`;
+        fx = `<text x="146" y="58" font-size="18">😮‍💨</text>`;
+      }
+      return `<svg viewBox="0 0 200 200" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="106" r="84" fill="#1e1b4b" stroke="#818cf8" stroke-width="4"/><path d="M128 52 C156 44 170 76 156 108 C148 92 142 74 128 66 Z" fill="#312e81" stroke="#18181b" stroke-width="2"/><path d="M44 192 C48 150 70 140 100 140 C130 140 152 150 156 192 Z" fill="#4f46e5" stroke="#18181b" stroke-width="2.4"/><path d="M84 140 L100 174 L116 140" fill="none" stroke="#fbbf24" stroke-width="3"/><rect x="91" y="170" width="18" height="14" rx="2" fill="#fff" stroke="#18181b" stroke-width="1.5"/><rect x="92" y="124" width="16" height="18" rx="6" fill="#fed7aa"/><path d="M64 84 C64 56 136 56 136 84 C136 116 118 130 100 130 C82 130 64 116 64 84 Z" fill="#ffedd5" stroke="#18181b" stroke-width="2.3"/><path d="M62 84 C62 46 138 46 138 84 C126 68 106 66 86 78 C76 72 68 76 62 84 Z" fill="#312e81" stroke="#18181b" stroke-width="2"/><circle cx="82" cy="95" r="4.5" fill="#18181b"/><circle cx="118" cy="95" r="4.5" fill="#18181b"/>${brow}${mouth}${prop}${fx}</svg>`;
+    }
+
+    const QUESTION_BANK = [
+      {
+        id: "Q01",
+        category: "高教與科技調查",
+        themeTag: "選擇性呈現（統計分母陷阱）",
+        title: "教育科技調查：七成大學生每週使用生成式 AI 寫作業",
+        dispatchCode: "DISPATCH #01 · 高教採訪組電報",
+        rawText: "某教育科技機構今早公布年度大專生學習行為問卷，針對全台 1,200 名大學生進行抽樣。報告主摘要顯示，有 72% 的受訪學生表示每週至少使用一次生成式 AI 協助完成課堂作業，引發部分教師對評量公平性的關注。不過在報告中段的行為細項拆解表裡也清楚列出，這 72% 使用者當中，高達 65% 僅用於英文文法潤飾、外語翻譯與腦力激盪大綱，真正直接生成全文並複製貼上繳交作業者僅占 7%。多所國立大學教務長受訪時回應，校方並不反對學生善用 AI 潤飾外語，重點在於教師應調整課堂評量方式。",
+        blindspotQuote: "高達 65% 僅用於英文文法潤飾、外語翻譯與腦力激盪大綱，真正直接生成全文並複製貼上繳交作業者僅占 7%",
+        blindspotNote: "「72% 使用 AI」是真實統計數字，但把「文法潤飾與發想」和「直接抄襲代寫（僅 7%）」混為一談，就會讓看似客觀的數據標題產生嚴重誤導！",
+        options: [
+          {
+            slotLabel: "提案 A · 數據焦點",
+            headline: "逾七成大學生週用 AI 寫作業，學者促重新檢視評量設計",
+            subcopy: "報告指出 72% 受訪者每週使用生成式 AI 輔助課堂作業，部分教師擔憂傳統紙筆測驗難以反映真實能力。",
+            kenComment: "「引用年度調查數據加上學者憂心，專業度跟點閱率都很有保證，KPI 靠這類題材最穩。」",
+            hanComment: "「72% 這個數字很吸睛沒錯，不過你有用過細項拆解表確認他們都在用 AI 做什麼嗎？」",
+            delta: { reach: 15, trust: -15, dialogue: -10 },
+            crisis: true,
+            comments: [
+              { user: "國立大學研究生", text: "報告中段明明寫 65% 只是拿來潤飾英文文法，直接代寫交作業的只有 7%，標題這樣寫會讓社會以為七成大學生都在作弊！", angry: true },
+              { user: "統計系講師", text: "把輔助工具使用率直接包裝成學術倫理危機，這是很典型的統計分母誤導。", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 現象追蹤",
+            headline: "AI 寫作業成常態？調查揭僅少數直接代寫，評量轉型成焦點",
+            subcopy: "問卷呈現學生使用 AI 的比例與分流現象，學界認為重點在於釐清課程允許的輔助邊界。",
+            kenComment: "「這切角滿有時代感的，既提到數據又有教務長呼籲，流量應該能穩定衝高。」",
+            hanComment: "「雖然沒有直接寫作弊，但把最關鍵的『僅 7% 直接複製貼上』比例略過不提，讀者還是會誤會喔。」",
+            delta: { reach: 11, trust: -10, dialogue: -5 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "資工系大三生", text: "標題寫『納為作業常態工具』卻不把文法潤飾跟直接抄襲的比例寫出來，留言區果然又吵成一團。", angry: true },
+              { user: "家長陳先生", text: "所以到底有多少學生是直接叫 AI 寫整篇？內文細節應該更透明。", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 脈絡拆解",
+            headline: "72% 大學生用 AI 寫作業，細項顯示多數止於潤飾與發想",
+            subcopy: "抽樣調查拆解使用情境，教務長指出校方關注的是作業設計而非一刀兩斷禁止工具。",
+            kenComment: "「把 7% 跟 65% 都塞進標題字數偏長，流量爆發力可能比較溫和，你要確定喔！」",
+            hanComment: "「這個比例拆解得非常精準，把學習輔助跟直接代寫區分開來了。」",
+            delta: { reach: 10, trust: 13, dialogue: 14 },
+            crisis: false,
+            comments: [
+              { user: "高中公民老師", text: "這篇把數據拆解得很清楚，非常適合拿來當課堂媒體識讀教材！", angry: false },
+              { user: "大學英文講師", text: "確實！很多學生只是拿來檢查英文文法，感謝小編把真實比例寫出來。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並補上「65% 文法潤飾 vs. 7% 直接抄襲」行為分佈圖",
+          kenLine: "「雖然觸及漲幅回吐了一些，但總算止住專業讀者的負評潮，下次多留意細項表吧！」",
+          hanLine: "「願意把完整細項比例置頂公開，這才符合數據新聞應有的透明度。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "國立大學研究生", text: "小編願意主動置頂補齊行為比例給推，這樣清楚多了！", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 悄悄修改內文段落但不發更正公告，維持原標題",
+          kenLine: "「網友把我們修改前後的網頁存檔貼到社群對比了，現在大家都在質疑編輯室誠信！」",
+          hanLine: "「偷改內文卻不加註更正說明，在數位時代一眼就會被抓包……」",
+          delta: { reach: -11, trust: -17, dialogue: -12 },
+          comments: [{ user: "網頁存檔小尖兵", text: "小編偷偷改內文卻不更正標題，修改紀錄已經被存檔備份了！", angry: true }]
+        },
+        takeaway: "看到驚人的統計百分比時，先追問「分母定義是什麼？」以及「這份調查是否把不同程度的使用行為混為一談？」"
+      },
+      {
+        id: "Q02",
+        category: "食安與匿名爆料",
+        themeTag: "單方消息與查證舉證責任",
+        title: "匿名私訊檢舉：連鎖便當店後廚地面放置未封口食材籃",
+        dispatchCode: "DISPATCH #02 · 突發生活組電報",
+        rawText: "昨晚 22:30 粉專收件匣收到匿名帳號傳來一張照片，畫面顯示某知名連鎖便當店後廚地板放著一籃未封口食材，投訴者稱「拍到店家把地上食材煮給學生吃」。採訪組隨即聯繫總部並調閱門市完整監視器，影像證實拍攝時間為 23:40 門市打烊清消時段，該紅色塑膠籃側面貼有『打烊報廢廚餘待清運』標籤，清潔人員於 10 分鐘後即推往廚餘區；地方衛生局今早派員突擊稽查，確認營業食材皆依規定離地冷藏，現場符合食安規範。",
+        blindspotQuote: "該紅色塑膠籃側面貼有『打烊報廢廚餘待清運』標籤，清潔人員於 10 分鐘後即推往廚餘區；地方衛生局今早派員突擊稽查，確認營業食材皆依規定離地冷藏",
+        blindspotNote: "把「打烊後的報廢廚餘籃」拍成「營業食材」，即使標題加上「網傳」或「待釐清」，只要刻意漏掉衛生局稽查結果，就會對無辜店家造成傷害！",
+        options: [
+          {
+            slotLabel: "提案 A · 現場直擊",
+            headline: "便當店後廚地面現未封口籃具，衛生局已介入稽查",
+            subcopy: "匿名照片引發外食族疑慮，業者出示打烊清消時段監視器說明，主管機關同步展開查核。",
+            kenComment: "「外食族跟學生最關心便當衛生，這篇發出去分享數一定衝得很快！」",
+            hanComment: "「畫面裡的紅色塑膠籃側邊貼了報廢廚餘標籤喔，你確定要用『食材籃』來稱呼它嗎？」",
+            delta: { reach: 16, trust: -18, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "該門市店長", text: "我們已公開完整監視器與衛生局今早合格稽查單，那是打烊清運的報廢廚餘，請貴媒體立刻更正！", angry: true },
+              { user: "法律系學生", text: "衛生局都查過合格了還寫成『食材籃落地』，這已經侵害商譽了吧？", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 爭議追蹤",
+            headline: "網傳便當店食材落地惹議，監視器顯示晚間已進行清運",
+            subcopy: "針對私訊檢舉畫面，門市提出晚間作業紀錄自清，相關單位提醒仍須以現場查核為準。",
+            kenComment: "「寫『網傳惹議』加上『總部說明』，看起來既中性又有話題度，滿聰明的。」",
+            hanComment: "「雖然寫了總部說明，但沒點破那是報廢廚餘且衛生局已稽查合格，讀者看標題還是會怕。」",
+            delta: { reach: 12, trust: -12, dialogue: -7 },
+            crisis: true,
+            caution: true,
+            comments: [{ user: "常客阿明", text: "看標題以為真的食安出包，結果監視器明明是打烊廚餘、衛生局也合格了，標題寫『惹議』很誤導。", angry: true }]
+          },
+          {
+            slotLabel: "提案 C · 查證還原",
+            headline: "後廚落地籃具掀議，清消紀錄與稽查結果指向非供餐食材",
+            subcopy: "比對監視器時間戳記與標籤標示後，業者說明該籃屬報廢流程，地方稽查亦未見供餐違規。",
+            kenComment: "「直接寫闢謠查證雖然少了點懸念，不過口碑跟信任度應該會加分。」",
+            hanComment: "「把監視器時間戳記跟衛生局稽查結論都寫清楚了，這才是負責任的報導。」",
+            delta: { reach: 10, trust: 14, dialogue: 12 },
+            crisis: false,
+            comments: [
+              { user: "在地大學生", text: "還好有看到這篇完整查證，差點誤會天天吃的便當店了！", angry: false },
+              { user: "餐飲業員工", text: "打烊清運廚餘本來就會集中放地上等清潔隊，謝謝小編還原現場。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 公開向門市致歉並置頂完整監視器時間戳記與衛生局稽查單",
+          kenLine: "「法務剛打來說總部撤回存證信函了，幸好你第一時間置頂完整查證單！」",
+          hanLine: "「面對不實爆料造成的誤傷，公開置頂官方稽查證據是最基本的專業倫理。」",
+          delta: { reach: -8, trust: 12, dialogue: 9 },
+          comments: [{ user: "該門市店長", text: "感謝編輯室迅速查證並置頂澄清，還給門市基層人員清白。", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 悄悄刪除貼文並隱藏店家留言，不做任何公開說明",
+          kenLine: "「店家直接把我們刪文前的截圖貼在門市公告欄跟地方社團了，這下公信力全毀！」",
+          hanLine: "「傷害已經造成卻選擇刪文裝死，只會讓讀者覺得媒體毫無擔當。」",
+          delta: { reach: -14, trust: -20, dialogue: -14 },
+          comments: [{ user: "在地大學生", text: "抹黑店家還偷偷刪文不道歉，直接退追蹤再見。", angry: true }]
+        },
+        takeaway: "面對匿名爆料照片時，加上「網傳」、「惹議」並不能免除查證責任，務必確認拍攝時間點與客觀稽查紀錄。"
+      },
+      {
+        id: "Q03",
+        category: "防颱與舊圖查核",
+        themeTag: "舊圖移花接木（去脈絡化影像）",
+        title: "颱風陸警前夕地方社團流傳「大賣場貨架一空」照片",
+        dispatchCode: "DISPATCH #03 · 突發生活組電報",
+        rawText: "颱風陸上警報發布前夕，數個地方社團流傳一張「大賣場泡麵與衛生紙貨架全空」的照片，貼文呼籲民眾「再不搶就買不到」。採訪組以圖搜圖並比對背景促銷海報日期，確認該照片實為 2021 年 5 月疫情三級警戒期間的舊照；三大連鎖量販店今早皆回應，目前已將防颱物資備貨量拉高至平日 3 倍，門市補貨正常、並無斷貨情形。",
+        blindspotQuote: "該照片實為 2021 年 5 月疫情三級警戒期間的舊照；三大連鎖量販店今早皆回應，目前已將防颱物資備貨量拉高至平日 3 倍",
+        blindspotNote: "以舊圖營造「現在已搶購一空」的恐慌氛圍，會引發非理性的囤貨踩踏；務必查核照片拍攝日期與業者當日備貨現況。",
+        options: [
+          {
+            slotLabel: "提案 A · 防颱焦點",
+            headline: "陸警前夕賣場貨架清空照流傳，量販稱已拉高備貨量",
+            subcopy: "地方社團出現缺貨畫面引發搶購聯想，通路業者回應目前補貨節奏已調整為平時數倍。",
+            kenComment: "「颱風天大家最愛轉發搶購潮照片，這篇發出去互動率絕對高！」",
+            hanComment: "「海報上明明寫著 2021 年防疫優惠喔，確定不先說明是舊照片嗎？」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "查核志工", text: "那張海報上面明明寫 2021 年防疫優惠，小編沒以圖搜圖就發出來帶恐慌嗎？", angry: true },
+              { user: "量販店職員", text: "今天現場貨架滿滿的，拜託不要用舊圖嚇大家害我們補貨補到瘋掉。", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 民生追蹤",
+            headline: "網傳大賣場斷貨不實，三大通路強調防颱物資充足",
+            subcopy: "針對社團流傳的貨架清空影像，量販端否認全面缺貨，並表示已啟動防颱調度機制。",
+            kenComment: "「加上業者回應聽起來比較平衡，應該算穩妥的處理吧？」",
+            hanComment: "「雖然寫了備貨三倍，但沒直接點破照片是 2021 年舊圖，讀者還是會誤以為已經被搶空。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "在地居民", text: "到底今天有沒有被搶空？直接寫是 2021 年舊照很難嗎？", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 舊圖闢謠",
+            headline: "賣場空貨架照再掀囤貨潮，實測備貨與網傳畫面時間有落差",
+            subcopy: "經比對背景促銷資訊與通路說法，網傳畫面未必反映當下門市存量，民眾採買前宜先核對。",
+            kenComment: "「直接闢謠少了點懸疑感，但能幫大家省下白跑一趟排隊，口碑應該不錯。」",
+            hanComment: "「背景年份與今日備貨量都交代清楚了，非常實用的查核報導！」",
+            delta: { reach: 9, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "家庭主婦林小姐", text: "還好有看到這篇闢謠，不用冒風雨衝賣場排隊搶泡麵了！", angry: false },
+              { user: "公民教師", text: "用海報日期反推舊圖日期，是很棒的媒體識讀示範。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並補上「2021 舊照海報比對」與量販今日實況",
+          kenLine: "「雖然觸及漲幅少了一些，但總算止住負評擴散，大家也不再罵我們製造恐慌。」",
+          hanLine: "「願意公開比對圖並澄清年份，這才符合防颱資訊應有的透明度。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "在地居民", text: "主動補上比對圖澄清給推，以後發圖前多查一下喔！", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「其他查核中心直接把我們當反面教材點名了，這次編輯室壓力很大！」",
+          hanLine: "「製造恐慌卻不正面更正，公信力只會流失得更快。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "亂用舊圖製造恐慌還裝沒事，退追蹤了。", angry: true }]
+        },
+        takeaway: "遇到重大天災或突發事件流傳的「搶購／災情照片」，先觀察背景細節（海報日期、口罩、街景）並以圖搜圖核對原始來源。"
+      },
+      {
+        id: "Q04",
+        category: "健康與營養研究",
+        themeTag: "動物實驗劑量與外推偏誤",
+        title: "國際期刊研究：人工甜味劑與腸道菌叢變化關聯",
+        dispatchCode: "DISPATCH #04 · 健康醫藥組電報",
+        rawText: "某國際營養期刊最新發表一項小鼠實驗，研究人員給予實驗鼠高劑量人工甜味劑後，觀察到腸道特定菌叢比例出現變化，引發部分社群粉專轉載提醒「少喝零卡飲料」。不過該研究團隊在論文限制段落特別註明，實驗採用的單位體重劑量若等比例換算成 60 公斤成人，相當於每天連續喝下 50 杯全糖手搖飲的甜味劑總量，遠超過一般人日常攝取與各國安全上限；營養師也提醒，目前尚無直接證據顯示日常適量飲用會造成人體病變。",
+        blindspotQuote: "相當於每天連續喝下 50 杯全糖手搖飲的甜味劑總量，遠超過一般人日常攝取與各國安全上限",
+        blindspotNote: "「動物實驗」不等於「人體結論」，且「拋開劑量談毒性」是健康新聞最常見的誤導陷阱。",
+        options: [
+          {
+            slotLabel: "提案 A · 健康警訊",
+            headline: "甜味劑恐干擾腸道菌叢，研究提醒留意日常攝取頻率",
+            subcopy: "期刊實驗觀察到菌叢比例變化，部分專頁呼籲減少零卡飲品，專家則強調需看整體飲食。",
+            kenComment: "「健康警訊加上手搖飲族群，這類切角最容易被家長群組狂轉！」",
+            hanComment: "「論文明確寫了那是『小鼠高劑量實驗』，直接寫成證實對人體有影響沒問題嗎？」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "營養師阿傑", text: "拋開劑量談毒性就是標準恐慌行銷，誰每天會喝 50 杯飲料？", angry: true },
+              { user: "生科研究生", text: "小鼠實驗被寫得像人體臨床證實，真的會讓人看得很無力。", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 飲食觀察",
+            headline: "人工甜味劑傷腸道？學界指出實驗條件與日常飲用有落差",
+            subcopy: "研究團隊於限制段說明劑量換算門檻，營養師提醒目前尚難直接推論為一般人致病主因。",
+            kenComment: "「語氣有稍微收斂一點，還用問號結尾，應該比較安全吧？」",
+            hanComment: "「沒把『成人需日飲 50 杯』這個關鍵劑量寫出來，讀者還是會過度恐慌。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "專業讀者", text: "用問號標題還是沒交代實驗劑量，看完只覺得好像喝一口零卡飲料就會傷身。", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 科學拆解",
+            headline: "甜味劑影響菌叢掀議，高劑量小鼠數據難直接套用成人",
+            subcopy: "對照論文方法與換算基準，實驗推估量遠高於常見手搖飲攝取水準，解讀不宜過度放大。",
+            kenComment: "「把 50 杯寫進標題很有反差感，既專業又不會讓人覺得無聊！」",
+            hanComment: "「把實驗對象與劑量換算都講明白了，這才是負責任的健康報導。」",
+            delta: { reach: 9, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "營養師阿傑", text: "感謝小編把劑量換算講清楚，這篇我可以放心轉分享給親友！", angry: false },
+              { user: "常駐讀者", text: "終於有媒體願意把論文限制段落寫出來了，給推。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並補上「小鼠實驗與成人 50 杯劑量換算」說明圖",
+          kenLine: "「雖然觸及回吐了一點，但總算止住專業營養師跟醫學粉專的吐槽。」",
+          hanLine: "「願意補上研究限制與劑量換算，這才符合科學新聞的嚴謹度。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "生科研究生", text: "主動補上劑量換算給推，科學報導就是要這樣透明。", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「一堆醫療粉專截圖反駁我們了，現在大家都在笑編輯部不懂劑量換算！」",
+          hanLine: "「忽略科學限制又拒絕更正，只會嚴重傷害粉專公信力。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "專業讀者", text: "把動物實驗硬套人體還不更正，直接退追蹤。", angry: true }]
+        },
+        takeaway: "看到「研究證實 XX 致病／傷身」時，先確認兩件事：1. 是小鼠還是人體實驗？ 2. 實驗劑量換算成日常飲食到底是多少？"
+      },
+      {
+        id: "Q05",
+        category: "公共政策與立法",
+        themeTag: "演算法同溫層與政策兩難",
+        title: "立院初審《外送平台管理專法》：職災納保與運費成本評估",
+        dispatchCode: "DISPATCH #05 · 政治社會組電報",
+        rawText: "立法院今日初審通過《外送平台管理專法》草案，重點包含要求平台為外送員投保職業災害保險，並明訂報酬計算透明機制。外送工會指出，目前每年發生逾千件外送員交通事故卻缺乏完善職災保障，修法有助補上安全網；平台業者則在公聽會上試算，若法規上路後新增保險與行政成本，未來每筆訂單運費可能微調 5 至 15 元，但確切金額仍待後續子法與市場競爭決定。",
+        blindspotQuote: "每筆訂單運費可能微調 5 至 15 元，但確切金額仍待後續子法與市場競爭決定",
+        blindspotNote: "公共政策往往是價值的權衡（安全網 vs. 成本）。只寫單方主張或誇大漲幅，會製造不同群體間的對立與同溫層極化。",
+        options: [
+          {
+            slotLabel: "提案 A · 民生焦點",
+            headline: "外送專法拚上路，平台試算成本恐使單筆運費調漲",
+            subcopy: "初審納入職災納保後，外界關注費率是否轉嫁消費者，主管機關尚未拍板實際定價。",
+            kenComment: "「講到漲價消費者最敏感，這篇發出去留言區絕對會瞬間吵翻！」",
+            hanComment: "「業者試算只是『每單微調 5 至 15 元』，而且你把外送員的職災保障整段刪掉了耶。」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "政策分析師", text: "只寫『全面漲價』卻不寫是 5 到 15 元，還把職災保障整段刪掉，這樣只會讓消費者跟外送員互相敵視。", angry: true },
+              { user: "外送員小周", text: "我們每天在路上跑風險很高，新聞只放大運費不管人命保障，太偏心了吧。", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 勞權追蹤",
+            headline: "外送員職災納保邁出一步，工會強調有助補上安全網",
+            subcopy: "考量每年逾千件事故風險，工會肯定初審納入保障，但未呈現平台成本試算。",
+            kenComment: "「這切角很有社會關懷，但會不會被嫌少了消費者的聲音？」",
+            hanComment: "「確實只寫了工會立場，沒有把平台試算的 5 到 15 元成本差異一併呈現出來。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "通勤上班族", text: "支持外送員有保障，但也想知道實際運費成本會影響多少，報導應該兩邊都寫。", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 政策整理",
+            headline: "外送專法初審過關，職災保障與運費微調幅度同步浮現",
+            subcopy: "勞團強調補齊事故安全網，業者則提出成本試算區間，最終影響仍待子法與市場消化。",
+            kenComment: "「兩邊重點都塞進去了，雖然沒有引戰，但能吸引真正想看懂政策的讀者。」",
+            hanComment: "「不偏袒單一立場、把數據區間也標示清楚，這才是促進網路風氣的報導！」",
+            delta: { reach: 9, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "公民教師", text: "這篇很適合拿來帶學生討論政策權衡，正反兩方條件都很清楚。", angry: false },
+              { user: "上班族小陳", text: "多 5 到 15 元如果能讓外送員有保險，我覺得很合理，謝謝小編整理。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並補齊「職災保障」與「5～15 元試算區間」雙向對照",
+          kenLine: "「雖然討論度沒有一開始吵架時那麼炸，但理性讀者的回饋好很多。」",
+          hanLine: "「把利害關係人的兩面都補齊，才能化解原本對立的留言區。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "政策分析師", text: "補上兩方觀點與數字區間給推，公共議題就需要這樣平衡。", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「留言區已經徹底變成消費者互罵外送員的戰場了，粉專風氣整個崩壞！」",
+          hanLine: "「用偏頗標題挑起對立卻不更正，這不是媒體該有的態度。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "刻意帶風向製造對立還不修正，非常失望。", angry: true }]
+        },
+        takeaway: "面對公共政策與修法爭議時，檢查報導是否同時呈現「保障／收益」與「成本／代價」兩端，避免落入單一立場的同溫層。"
+      },
+      {
+        id: "Q06",
+        category: "科技防詐與 AI",
+        themeTag: "深偽技術（Deepfake）與名人詐騙",
+        title: "社群流傳金曲歌手推薦投資平台短影音",
+        dispatchCode: "DISPATCH #06 · 科技防詐組電報",
+        rawText: "近來多個社群平台流傳一段 30 秒短影音，畫面中知名金曲歌手聲稱「免費分享飆股社團」，吸引逾五萬次觀看。經紀公司今早緊急發聲明並報警，數位鑑識人員逐幀比對後發現，影片嘴型邊緣出現異常模糊且音頻帶有 AI 變聲與換臉合成殘影，原始素材係剪輯自該歌手去年一場公益記者會的受訪畫面。",
+        blindspotQuote: "影片嘴型邊緣出現異常模糊且音頻帶有 AI 變聲與換臉合成殘影，原始素材係剪輯自該歌手去年一場公益記者會的受訪畫面",
+        blindspotNote: "面對已經鑑識確認的 Deepfake 詐騙影片，標題若仍用「真假引熱議」等模糊詞彙，反而會讓防詐意識較弱的讀者誤以為有可能是真的。",
+        options: [
+          {
+            slotLabel: "提案 A · 娛樂焦點",
+            headline: "金曲歌手現身推薦飆股，經紀公司否認並已報警",
+            subcopy: "社群短影音快速擴散，團隊指畫面涉變造合成，提醒投資人切勿輕信不明連結。",
+            kenComment: "「金曲歌手加上投資飆股，娛樂新聞配財經關鍵字，點閱率絕對爆！」",
+            hanComment: "「經紀公司都報警確認是 AI 合成假片了，寫『真假引熱議』會害長輩以為是真的耶！」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "歌迷阿玲", text: "經紀公司都報警確認是 AI 換臉詐騙了，標題還寫『真假引熱議』，會讓長輩以為說不定是真的！", angry: true },
+              { user: "防詐志工", text: "這種模糊標題最容易被詐騙集團截圖去騙人，拜託立刻改掉。", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 科技觀察",
+            headline: "名人投資短片真假難辨？鑑識指向後製剪輯痕跡",
+            subcopy: "針對五萬次觀看的推薦影片，數位檢測發現音畫異常，警方已介入追查來源。",
+            kenComment: "「這個角度挺有科技感的，既跟上趨勢又有討論空間。」",
+            hanComment: "「沒在標題直接點破『這是 AI 合成詐騙且已報警』，滑過去的讀者還是會被誤導。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "專業讀者", text: "防詐資訊要把結論直接放標題，不要寫成科技奇觀讓大家猜真假。", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 防詐查核",
+            headline: "歌手推薦投資短片涉 AI 換臉，原始素材來自公益受訪",
+            subcopy: "經紀公司與鑑識結果均指向非本尊代言，報導應明確標示風險以免助長擴散。",
+            kenComment: "「防詐題材本身關注度就高，直接講結論反而讓大家瘋狂轉傳給長輩看！」",
+            hanComment: "「直接破題揭露是 AI 假片並附原始素材來源，這才是真正能幫到人的報導。」",
+            delta: { reach: 11, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "歌迷阿玲", text: "馬上轉傳到家族群組提醒爸媽！謝謝小編直接寫清楚是 AI 假片。", angry: false },
+              { user: "防詐志工", text: "清楚、直接、有鑑識依據，這就是最標準的防詐查核。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並直接標示「經鑑識為 AI 換臉詐騙」與原始記者會出處",
+          kenLine: "「雖然觸及回吐了一些，但總算止住歌迷跟防詐粉專的罵聲。」",
+          hanLine: "「把『AI 詐騙假片』直接放在最顯眼處，才不會讓更多人受騙。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "防詐志工", text: "及時把結論標清楚給推，減少長輩誤信風險。", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「聽說已經有長輩拿著我們那篇『真假引熱議』的截圖去問家人能不能投資了，這下闖大禍！」",
+          hanLine: "「防詐資訊含糊其辭還不更正，會直接造成真實的財損傷害。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "明知是詐騙還保留模糊標題導流，真的非常不負責任。", angry: true }]
+        },
+        takeaway: "針對已經確認為 Deepfake 或詐騙的影片，下標必須「結論先行、明確破題」，避免使用「真假難辨／引熱議」等模糊字眼。"
+      },
+      {
+        id: "Q07",
+        category: "交通執法與數據",
+        themeTag: "基數忽略（Base Rate Neglect）",
+        title: "市區路口科技執法滿月開出 3,000 張罰單",
+        dispatchCode: "DISPATCH #07 · 社會交通組電報",
+        rawText: "市府交通局公布市區易肇事路口啟用科技執法滿月數據，首月共開出 3,000 張罰單，在地方社團引發「搶錢」討論。但進一步調閱交通流量統計顯示，該路口單月總通過車流高達 45 萬輛次，實際違規率僅 0.66%；更重要的是，啟用後該路口車禍受傷人數較去年同期減少 83%，且交通局已針對民眾反映標線不清處排定下週會勘重繪。",
+        blindspotQuote: "總通過車流高達 45 萬輛次，實際違規率僅 0.66%；車禍受傷人數較去年同期減少 83%",
+        blindspotNote: "單獨看「3,000 張罰單」會覺得數量驚人，但放回「45 萬輛次總車流」的基數來看，違規率其實極低；忽略基數會嚴重扭曲對政策成效的判斷。",
+        options: [
+          {
+            slotLabel: "提案 A · 交通統計",
+            headline: "路口科技執法首月開 3,000 單，標線問題待會勘",
+            subcopy: "執法上路後罰單量引發民怨，交通局表示將針對局部標線不清安排現地改善。",
+            kenComment: "「罰單新聞一向超有共鳴，『狂開 3,000 張』大家一定會停下來留言抱怨！」",
+            hanComment: "「45 萬輛次總車流才開 3,000 單，違規率不到 1%，不放總車流這個基數公平嗎？」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "道安志工", text: "45 萬台車經過才開 3 千張，違規率不到 1%，還救了那麼多車禍受傷，只放大 3,000 張很誤導。", angry: true },
+              { user: "統計系學生", text: "典型的基數忽略！不把車流量分母寫出來，誰知道 3,000 張是多還是少？", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 現場直擊",
+            headline: "科技執法滿月引討論，交通局允諾重繪局部不清標線",
+            subcopy: "面對社團對執法地點的反映，交通局排定下週會勘改善，但未呈現總車流與傷亡降幅。",
+            kenComment: "「這篇有提到會勘改善，看起來比純罵搶錢客觀不少。」",
+            hanComment: "「還是漏掉了最關鍵的『違規率 0.66%』與『車禍受傷減 83%』，讀者對政策成效的判斷依然是偏的。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "在地通勤族", text: "如果車禍真的少了 83%，那這個政策其實很有用啊，為什麼標題只寫惹議？", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 道安對照",
+            headline: "科技執法單月開出 3,000 件，車流基數與事故降幅成焦點",
+            subcopy: "若納入總通行量與同期傷亡變化檢視，單看罰單總數恐低估或高估實際治理效果。",
+            kenComment: "「把 0.66% 跟 83% 對照起來超有說服力，這篇很耐看！」",
+            hanComment: "「基數、比例、成效跟改善措施全都齊了，非常紮實的數據新聞。」",
+            delta: { reach: 9, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "道安志工", text: "謝謝小編把 45 萬車流基數跟傷亡減少 83% 都放進標題，這才是理性討論交通的方式！", angry: false },
+              { user: "在地通勤族", text: "本來以為在搶錢，看完數據才發現車禍少這麼多，支持繼續加強標線。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並補上「45 萬車流基數、0.66% 違規率與車禍減 83%」圖表",
+          kenLine: "「雖然觸及漲幅小了一點，但留言區終於從罵搶錢變成理性討論標線改善了。」",
+          hanLine: "「補上分母基數後，整件事情的脈絡立刻清楚許多。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "統計系學生", text: "願意補回分母基數給推，數據新聞就該這樣呈現。", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「交通專家直接轉發我們這篇當成『忽略基數的錯誤示範』了，好尷尬！」",
+          hanLine: "「隱藏關鍵成效數據只挑對立字眼，只會讓粉專越做越偏頗。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "只放大罰單總數卻無視車禍大幅減少，非常失望。", angry: true }]
+        },
+        takeaway: "看到龐大的「絕對數量」（如 3,000 張罰單、500 起投訴）時，務必追問「母體總數（基數）是多少？換算成比例又是多少？」"
+      },
+      {
+        id: "Q08",
+        category: "校園與教育現場",
+        themeTag: "單一剪輯與制度交換條件",
+        title: "某國立高中校務會議通過下學期作息與手機管理新制",
+        dispatchCode: "DISPATCH #08 · 校園記者電報",
+        rawText: "某國立高中校務會議昨晚表決通過下學期作息與管理新制，消息傳出後有學生剪輯「入校集中保管手機」段落貼上網引發爭論。採訪組取得完整會議紀錄後確認，該方案是由學生會與教師代表歷經三輪協商後提出的配套：以「全面取消早自習」與「開放中午訂購校外餐點」作為交換條件，換取上課期間集中管理手機，並保留午休緊急聯繫領回機制。",
+        blindspotQuote: "以「全面取消早自習」與「開放中午訂購校外餐點」作為交換條件，換取上課期間集中管理手機",
+        blindspotNote: "把「多輪協商下的配套交換」只剪出「管制的那一半」，會把校園民主協商扭曲成單向威權規定。",
+        options: [
+          {
+            slotLabel: "提案 A · 校園新制",
+            headline: "高中通過集中保管手機，學生憂作息自由受限",
+            subcopy: "校務會議拍板新制後引發論戰，校方說明配套已考量緊急聯繫與領回需求。",
+            kenComment: "「高中管手機一向是網路大戰場，發這個保證一堆學生來留言！」",
+            hanComment: "「人家是用取消早自習跟開放外食換來的協商配套，只寫管手機不會扭曲事實嗎？」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "該校學生會幹部", text: "我是該校學生，明明是我們學生會談下來取消早自習跟開放外食的配套，只剪集中管手機完全扭曲投票結果。", angry: true },
+              { user: "高中教師", text: "這方案開了三輪民主協商才達成共識，媒體這樣下標抹殺了師生溝通的努力。", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 教育追蹤",
+            headline: "手機管理新制上路前夕，師生共識與執行細節受矚",
+            subcopy: "針對入校保管措施，校方強調係經多輪討論形成，後續將視試辦狀況滾動檢討。",
+            kenComment: "「補上了午休領回機制，聽起來好像沒那麼嚴格了？」",
+            hanComment: "「還是沒寫到『取消早自習＋開放訂外食』這兩個最核心的交換條件喔。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "家長代表", text: "原來是有交換取消早自習跟開放外食喔，看標題還以為學校單方面強推。", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 校園民主",
+            headline: "高中集中管手機掀議，會議紀錄顯示附帶作息調整條件",
+            subcopy: "單看管制條款易忽略協商脈絡，實際方案包含取消早自習與餐飲規範等配套。",
+            kenComment: "「把整個配套寫出來超有討論價值，連其他學校學生都會跑來看！」",
+            hanComment: "「沒有漏掉師生協商的交換條件，很完整地呈現了校園民主過程。」",
+            delta: { reach: 9, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "該校學生會幹部", text: "感謝小編把完整配套寫出來！這才是我們投票表決的真正內容。", angry: false },
+              { user: "他校高中生", text: "如果取消早自習又可以訂外食，那上課交手機好像真的滿可以接受的。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並補上「取消早自習＋開放外食」完整協商紀錄摘要",
+          kenLine: "「雖然觸及漲幅少了些，但總算止住該校師生的抗議留言。」",
+          hanLine: "「把交換條件補齊，才還原了整個校務會議決議的真實面貌。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "高中教師", text: "願意還原三輪協商的完整配套給推，尊重校園民主很重要。", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「學生會直接發長文聲明點名我們片面剪輯，現在全校都在抵制粉專了！」",
+          hanLine: "「拒絕呈現完整協商條件，只會傷害校園網路風氣的信任。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "刻意漏掉交換條件帶風向，退追蹤了。", angry: true }]
+        },
+        takeaway: "面對校規、勞資或政策新制爭議時，留意是否有「隱藏在另一半的配套與交換條件」，避免被單一片段剪輯帶偏。"
+      },
+      {
+        id: "Q09",
+        category: "氣候與氣象預報",
+        themeTag: "專業分級模糊與日夜溫差遺漏",
+        title: "中央氣象署發布週末大陸冷氣團南下天氣展望",
+        dispatchCode: "DISPATCH #09 · 生活氣象組電報",
+        rawText: "中央氣象署今早發布週末天氣展望，受鋒面通過影響，週六清晨北台灣平地最低溫可能下探 11 至 12 度。但氣象預報員在記者會上明確說明，此波冷空氣強度屬於「大陸冷氣團」等級（未達「寒流」標準），且屬於乾冷型態，週六白天氣溫將迅速回升至 20 度以上，重點在於防範近 10 度的日夜溫差，而非整日冰凍。",
+        blindspotQuote: "屬於「大陸冷氣團」等級（未達「寒流」標準），且屬於乾冷型態，週六白天氣溫將迅速回升至 20 度以上",
+        blindspotNote: "混淆氣象專業分級（冷氣團 ≠ 寒流）並省略白天高溫，會讓讀者誤以為整天都只有 11 度而穿錯衣服或過度恐慌。",
+        options: [
+          {
+            slotLabel: "提案 A · 天氣特報",
+            headline: "週末下探 11 度，北台灣清晨體感轉冷需防寒",
+            subcopy: "氣象署提醒鋒面過後低溫明顯，民眾出門應備妥保暖衣物，避免著涼。",
+            kenComment: "「『寒流級』聽起來就是比冷氣團有感，大家一定會馬上點進來看！」",
+            hanComment: "「氣象署明明說了『未達寒流標準』而且白天會回暖到 20 度，這樣寫不太對喔。」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "氣象愛好者", text: "氣象署明明說不是寒流、白天會回升到 20 度，媒體每次都要用『急凍』跟『寒流級』嚇人。", angry: true },
+              { user: "通勤族", text: "結果中午太陽大到快中暑，標題寫得好像整天 11 度一樣。", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 生活氣象",
+            headline: "冷氣團南下影響週末，局部地區恐現 11 至 12 度",
+            subcopy: "預報顯示冷空氣強度足以讓早晚有感，但整體型態與極端寒流仍有差異。",
+            kenComment: "「拿掉了寒流字眼，寫清晨低溫感覺準確多了。」",
+            hanComment: "「還是沒提『白天回升至 20 度以上』跟『溫差 10 度』，讀者在穿搭判斷上容易誤判。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "常駐讀者", text: "清晨冷那白天呢？氣象新聞最需要知道的就是要不要帶洋蔥式外套。", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 氣象解析",
+            headline: "週末低溫上看 11 度但未達寒流，日夜溫差成關鍵",
+            subcopy: "乾冷空氣使清晨偏冷、白天回升幅度大，只盯單一低溫數字容易誤判穿著需求。",
+            kenComment: "「實用資訊直接塞標題，這種天氣懶人包分享數其實不差耶！」",
+            hanComment: "「專業分級跟日夜溫差都寫得很精準，對讀者最有幫助。」",
+            delta: { reach: 10, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "氣象愛好者", text: "終於有媒體正確區分冷氣團跟寒流，還把白天高溫寫出來了，給推！", angry: false },
+              { user: "通勤族", text: "清楚又實用，週末出門直接洋蔥式穿搭剛剛好。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並補上「冷氣團與寒流分級標準」及白天高溫預報",
+          kenLine: "「雖然觸及漲幅少了一些，但總算止住氣象迷的糾正潮。」",
+          hanLine: "「把白天回溫資訊補上，大家週末出門才不會穿錯衣服。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "氣象愛好者", text: "主動更正分級並補上日夜溫差給推！", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「週末大太陽，一堆網友貼出 22 度氣溫截圖來留言區笑我們『寒流級』了！」",
+          hanLine: "「為了誇張字眼犧牲準確度，下次誰還會信我們的預報？」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "白天大太陽還不改『寒流級』標題，真的太誇張。", angry: true }]
+        },
+        takeaway: "閱讀天氣或專業報導時，留意媒體是否濫用「XX 級」等誇大詞彙模糊官方分級，並同時查看高低溫落差。"
+      },
+      {
+        id: "Q10",
+        category: "名人語錄與斷章取義",
+        themeTag: "語錄斷章取義（Quote Mining）",
+        title: "金獎導演大學畢業典禮演講語錄截圖在社群流傳",
+        dispatchCode: "DISPATCH #10 · 娛樂文化組電報",
+        rawText: "知名金獎導演受邀在大學畢業典禮致詞，一段「年輕人別急著把青春綁在房貸上」的 10 秒截圖在社群瘋傳，引發兩極論戰。校方稍早公開完整逐字稿，導演的下一句緊接著說：「但如果你已經想清楚要成家，那就勇敢規劃財務、善用理財工具，重點是不要盲從別人的時間表。」原意在於鼓勵畢業生獨立思考人生節奏，而非反對買房。",
+        blindspotQuote: "下一句緊接著說：「但如果你已經想清楚要成家，那就勇敢規劃財務、善用理財工具，重點是不要盲從別人的時間表。」",
+        blindspotNote: "「斷章取義」常只截取一句具衝突感的話，刪掉緊接在後的轉折句（但如果你……），讓原意完全變調。",
+        options: [
+          {
+            slotLabel: "提案 A · 文化觀察",
+            headline: "金獎導演畢典金句瘋傳，購屋與職涯先後再掀討論",
+            subcopy: "針對年輕人是否該提早承擔房貸，社群意見分歧，演講者原意著重自主判斷。",
+            kenComment: "「房貸加上世代論戰，絕對是年輕人最愛留言吵架的流量密碼！」",
+            hanComment: "「把被斷章取義的 10 秒片段捧成金句瘋傳，完全沒提逐字稿或脈絡問題，會讓人誤解原意喔。」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "該校畢業生", text: "斷章取義也太誇張，我人在現場聽完明明就很溫暖，被剪成這樣完全變調。", angry: true },
+              { user: "文化評論人", text: "連校方公布的逐字稿都不看，直接拿 10 秒截圖做標題，真的很可惜。", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 校園速報",
+            headline: "導演畢典談房貸引論戰，校方公開逐字稿盼釐清",
+            subcopy: "演講片段在社群引發兩極解讀，校方提供完整致詞內容供外界自行對照。",
+            kenComment: "「提到校方公布逐字稿，感覺既中性又帶點懸念。」",
+            hanComment: "「至少保留了校方要釐清的線索，但沒把後半句轉折寫出來，滑過去的人還是只記得『別背房貸』。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "留心讀者", text: "既然逐字稿都出來了，直接寫後半句說了什麼不是更清楚嗎？", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 語錄查核",
+            headline: "畢典「別急著背房貸」掀議，轉折句凸顯財務規劃前提",
+            subcopy: "截圖流傳時省略後續條件句，完整語意偏向提醒節奏而非單純反對置產。",
+            kenComment: "「反轉感做得很到位，讀者反而會因為想知道原話點進來看！」",
+            hanComment: "「把被剪掉的轉折句放回標題，這才是尊重受訪者與讀者的做法。」",
+            delta: { reach: 9, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "該校畢業生", text: "謝謝小編還原現場！導演整段話其實超勵志，希望大家看到完整的樣子。", angry: false },
+              { user: "常駐讀者", text: "現在網路太多截圖金句了，幸好有這種查核報導。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並附上「校方完整逐字稿前後文」對照",
+          kenLine: "「雖然觸及漲幅回吐了一些，但總算平息了畢業生跟導演粉絲的不滿。」",
+          hanLine: "「把前後文完整還原，才不會讓一句好話被誤讀成引戰口號。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "文化評論人", text: "補上逐字稿前後文給推，引用發言本來就該這樣謹慎。", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「該校師生直接把完整影片片段剪出來打臉我們了，留言區一片噓聲！」",
+          hanLine: "「明知斷章取義還不更正，粉專的專業度會大打折扣。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "刻意斷章取義炒話題還裝沒事，退追蹤。", angry: true }]
+        },
+        takeaway: "看到讓人血脈賁張的「名人金句截圖」時，先查「逐字稿或完整影片的前後三句」，確認有沒有被剪掉轉折語氣。"
+      },
+      {
+        id: "Q11",
+        category: "環保與永續政策",
+        themeTag: "指標選取偏誤（Metric Selection Bias）",
+        title: "環境部公布連鎖超商循環杯政策滿週年統計報告",
+        dispatchCode: "DISPATCH #11 · 生活環境組電報",
+        rawText: "環境部公布連鎖超商與速食業推動「循環杯」政策滿週年成績單，報告顯示全國循環杯平均借用率約 15%，主因部分地區清洗廠產能尚在擴建。不過在同一份統計表總結欄也清楚載明，加上自備環保杯優惠帶動下，整體一次性飲料杯減塑率已達 57%，全年累計減少逾 1.6 億個紙杯，並非政策無效。",
+        blindspotQuote: "整體一次性飲料杯減塑率已達 57%，全年累計減少逾 1.6 億個紙杯",
+        blindspotNote: "「指標選取偏誤」指只挑選最難看或偏低的單一子指標（循環杯 15%），忽略能代表整體成效的核心指標（總減塑率 57%）。",
+        options: [
+          {
+            slotLabel: "提案 A · 環保觀察",
+            headline: "超商循環杯借用率僅 15%，減塑推動成效受質疑",
+            subcopy: "滿週年報告顯示循環杯使用率偏低，部分評論認為應重新評估補助方向。",
+            kenComment: "「寫『政策阻力』加上偏低的 15%，很容易引發大家對政策無效的共鳴。」",
+            hanComment: "「可是同一張表總結寫著整體減塑率達 57%、少了 1.6 億個紙杯耶，只挑 15% 寫不太公平吧？」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "環保志工", text: "自己帶環保杯折五塊的人超多，只挑循環杯借用率 15% 來寫，根本無視那 1.6 億個省下來的紙杯。", angry: true },
+              { user: "統計系講師", text: "用次要子指標代表整體政策成敗，是標準的指標選取偏誤。", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 生活追蹤",
+            headline: "循環杯清洗產能待擴充，業者盼完善回收配套",
+            subcopy: "環境部公布週年統計後，清洗量能與據點密度仍是各界關注焦點。",
+            kenComment: "「解釋了清洗廠產能問題，至少沒有一味批評政策無效。」",
+            hanComment: "「還是沒把『整體減塑 57%、少用 1.6 億紙杯』寫出來，讀者容易誤會政策整體失敗。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "自備杯小資族", text: "我每天都自己帶環保杯啊，標題好像完全忽略了自備杯族群的貢獻。", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 永續成績單",
+            headline: "循環杯借用率 15% 掀議，總減塑量需併計自備杯表現",
+            subcopy: "單看借用率易低估整體減塑幅度，報告另列自備優惠與紙杯減量數據。",
+            kenComment: "「15% 跟 57% 同時呈現，既點出改進空間也肯定成果，滿分！」",
+            hanComment: "「沒有單挑偏低的子指標去否定整體成效，非常公正的報導。」",
+            delta: { reach: 9, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "環保志工", text: "感謝小編把自備杯跟 1.6 億紙杯的成果寫出來，循環杯確實還有擴建空間，這樣討論很建設性！", angry: false },
+              { user: "自備杯小資族", text: "折五塊真的很有感，看到全台灣省了這麼多紙杯超開心。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並補上「整體減塑 57%（含自備杯）」完整成績單圖表",
+          kenLine: "「雖然觸及漲幅少了些，但總算止住環保團體跟自備杯族群的抗議。」",
+          hanLine: "「把整體成效指標補齊，大家就能更客觀評估這項政策的進度。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "環保志工", text: "主動補上整體減塑比例給推，政策評估就是要看全貌。", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「留言區大家都在貼環境部的總結報表打臉我們了，說我們故意挑難看數字寫！」",
+          hanLine: "「忽略核心指標又拒絕更正，只會讓人覺得編輯部立場偏頗。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "刻意隱藏整體減塑 57% 的事實，真的讓人失望。", angry: true }]
+        },
+        takeaway: "評估一項政策或專案成績時，檢查新聞是否只挑單一偏低的子指標，而刻意忽略反映整體全貌的核心指標。"
+      },
+      {
+        id: "Q12",
+        category: "健康與流行病學",
+        themeTag: "相關性不等於因果性",
+        title: "十年世代追蹤統計：每天喝兩杯黑咖啡與失智比例關聯",
+        dispatchCode: "DISPATCH #12 · 醫藥科學組電報",
+        rawText: "某醫學研究團隊發布十年世代追蹤統計，發現受試族群中「每天喝兩杯黑咖啡」者，晚期失智比例較不喝咖啡者低約 30%，引發上班族熱議。不過研究負責人在記者會上明確強調，這僅屬於統計上的相關性（Correlation）而非因果關係；進一步分析生活型態後發現，習慣喝黑咖啡的受試者普遍也具備較常規律運動、社交互動較多且整體作息規律的特徵，若因此過度飲用咖啡影響睡眠，反而可能適得其反。",
+        blindspotQuote: "這僅屬於統計上的相關性（Correlation）而非因果關係；進一步分析生活型態後發現，習慣喝黑咖啡的受試者普遍也具備較常規律運動、社交互動較多且整體作息規律的特徵",
+        blindspotNote: "「相關性不等於因果性」：兩件事同時出現，背後往往有第三個干擾因子（如規律運動與作息），不能直接寫成「喝咖啡就能防失智」。",
+        options: [
+          {
+            slotLabel: "提案 A · 醫學觀察",
+            headline: "日飲兩杯黑咖啡與低失智率相關，醫界提醒別忽略作息",
+            subcopy: "世代追蹤呈現比例差異，專家指出生活型態常彼此交織。",
+            kenComment: "「黑咖啡防失智加上大降 30%，上班族絕對瘋狂轉傳！」",
+            hanComment: "「研究團隊明明說了只是『相關性』而非因果關係，用『證實』會嚴重誤導喔！」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "流行病學研究生", text: "把『相關性』直接寫成『證實能降風險』，這在流行病學是大忌，喝咖啡的人本來就比較常運動啊！", angry: true },
+              { user: "神經內科醫師", text: "如果讀者為了防失智硬喝兩杯黑咖啡害自己失眠，反而增加健康風險。", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 健康追蹤",
+            headline: "十年追蹤指黑咖啡族群失智較少，咖啡因攝取仍須節制",
+            subcopy: "數據引發上班族討論，醫師提醒睡眠品質與耐受度因人而異。",
+            kenComment: "「補上了留意睡眠的提醒，聽起來好像比較謹慎了。」",
+            hanComment: "「還是沒把『僅為統計相關性』跟『運動作息才是干擾因子』寫清楚喔。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "專業讀者", text: "所以到底是不是咖啡的功勞？標題還是讓人以為喝咖啡就能直接防失智。", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 科學拆解",
+            headline: "黑咖啡降失智風險？觀察性數據難排除運動與社交干擾",
+            subcopy: "研究團隊註明屬相關性統計，未控制的生活習慣可能影響最終判讀。",
+            kenComment: "「把『相關性』跟『運動作息』點出來，感覺很有深度又實用！」",
+            hanComment: "「精準區分了相關性與因果關係，不會讓讀者盲目跟風灌咖啡。」",
+            delta: { reach: 9, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "神經內科醫師", text: "感謝小編寫得這麼正確！規律運動跟良好作息才是真正關鍵。", angry: false },
+              { user: "流行病學研究生", text: "這篇可以當成『相關不等於因果』的教科書範例了！", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並補上「相關性≠因果性」與運動作息干擾因子說明",
+          kenLine: "「雖然觸及回吐了一點，但總算止住醫師跟學者的糾正留言。」",
+          hanLine: "「把因果限制補齊，才符合科學與醫學新聞的專業標準。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "流行病學研究生", text: "願意承認相關與因果的差別並置頂更正，給推！", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「好幾個醫師粉專直接截圖開炮了，說我們散播錯誤健康觀念！」",
+          hanLine: "「錯誤的醫學解讀不修正，會直接誤導讀者的日常保健選擇。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "把相關性硬拗成證實有效還不更正，退追蹤。", angry: true }]
+        },
+        takeaway: "看到「A 與 B 有關聯，所以多吃 A 就能防 B」的報導時，立刻追問：「這只是統計相關，還是已證實因果？背後有沒有第三個生活習慣干擾？」"
+      },
+      {
+        id: "Q13",
+        category: "能源與環境影像",
+        themeTag: "視覺錯置（Visual Misattribution）",
+        title: "社群流傳「光電板旁農田乾裂枯黃」照片",
+        dispatchCode: "DISPATCH #13 · 地方環境組電報",
+        rawText: "近日社群平台流傳一張「整排光電板旁農田乾裂枯黃」的空拍對比照，貼文指控光電案場導致周邊水源枯竭。採訪組聯繫農改場並透過衛星歷史影像比對，證實該照片實為 2021 年台灣百年大旱期間，水庫公告停灌休耕時的舊照，拍攝當時全縣農田皆處於休耕狀態；農改場今年實測該案場周邊灌溉溝渠水位與土壤濕度，均與鄰近未設光電板農田無顯著差異。",
+        blindspotQuote: "該照片實為 2021 年台灣百年大旱期間，水庫公告停灌休耕時的舊照；農改場今年實測該案場周邊灌溉溝渠水位與土壤濕度，均與鄰近未設光電板農田無顯著差異",
+        blindspotNote: "「視覺錯置」將特定極端事件（百年大旱休耕）的舊照片，拿來歸咎於眼前的能源或公共建設議題，造成嚴重的錯誤歸因。",
+        options: [
+          {
+            slotLabel: "提案 A · 環境觀察",
+            headline: "光電案場鄰近農地現枯黃照，地方憂灌溉受影響",
+            subcopy: "社群貼文引發對土地利用的疑慮，主管機關與農改單位各自提出說明。",
+            kenComment: "「能源配農地一向是流量大戶，空拍對比照超容易吸引大家轉發！」",
+            hanComment: "「衛星比對早就證實那是 2021 百年大旱停灌舊照了喔，不先說明嗎？」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "在地青農", text: "2021 年百年大旱停灌的舊照片拿到現在來配文，這樣誤導地方農民真的不行。", angry: true },
+              { user: "衛星影像志工", text: "查一下歷史衛星圖就知道當時全縣都在休耕，跟光電板有什麼關係？", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 地方追蹤",
+            headline: "農田乾裂照掀論戰，農改場稱周邊水位與濕度正常",
+            subcopy: "針對案場旁影像爭議，單位以現勘數據回應，但外界對拍攝時點仍有疑問。",
+            kenComment: "「這標題有提到農改場實測，看起來算平衡報導吧？」",
+            hanComment: "「既沒寫出照片是 2021 停灌舊圖，也沒寫實測無顯著差異，標題還是留了錯誤聯想。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "專業讀者", text: "所以實測結果是正常還是異常？關鍵結論應該直接放標題。", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 影像查核",
+            headline: "光電旁農田乾裂照流傳，時間戳記與現況實測需分開看",
+            subcopy: "網傳空拍圖被指與水源有關，但比對歷史紀錄與近期監測後不宜直接畫等號。",
+            kenComment: "「把衛星比對跟今年實測都講出來，很有調查報導的專業感！」",
+            hanComment: "「直接破解視覺錯置並附上科學實測，能讓能源討論回到事實基礎。」",
+            delta: { reach: 9, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "在地青農", text: "謝謝小編幫農民查清楚！今年灌溉明明很正常，別再用舊照帶風向了。", angry: false },
+              { user: "公民教師", text: "結合衛星歷史影像查核很棒，是非常好的媒體識讀案例。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並補上「2021 停灌衛星圖」與農改場今年實測數據",
+          kenLine: "「雖然觸及少了一點，但總算止住地方青農跟查核粉專的罵聲。」",
+          hanLine: "「公開衛星圖年份與實測結果，才不會讓能源議題失焦。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "衛星影像志工", text: "主動補上歷史影像年份給推，討論公共議題需要事實。", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「其他媒體直接引用農改場澄清反打我們了，留言區現在很難看！」",
+          hanLine: "「拿錯誤舊照影射建設卻不澄清，會嚴重傷害公信力。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "拿 2021 舊照當現況還不更正，退追蹤。", angry: true }]
+        },
+        takeaway: "面對「強烈視覺對比」的環境或能源照片時，務必先確認拍攝年份、季節與當時的氣候背景（如乾旱、颱風）。"
+      },
+      {
+        id: "Q14",
+        category: "高等教育政策",
+        themeTag: "脈絡抽離（Out of Context）",
+        title: "某國立大學校務會議通過廢除「連續二一退學制」",
+        dispatchCode: "DISPATCH #14 · 文教記者電報",
+        rawText: "某國立大學校務會議今早通過提案，宣布自下學年起廢除實施數十年的「連續二一退學制度」，消息在論壇引發「大學變混、學歷貶值」的討論。但教務處在配套說明中清楚指出，畢業總學分門檻（128 學分）與必修課程標準完全不變，且台大、政大、清大、成大等頂尖國立大學早已陸續廢除二一制，改採「期中學習預警＋導師輔導機制」，旨在協助學生適性轉換領域，而非放寬畢業標準。",
+        blindspotQuote: "畢業總學分門檻（128 學分）與必修課程標準完全不變，且台大、政大、清大、成大等頂尖國立大學早已陸續廢除二一制",
+        blindspotNote: "把「其他頂尖大學早已實施的制度趨勢」抽離脈絡，只單獨報導某一間學校廢除二一，容易被誤解為「這間學校放水降門檻」。",
+        options: [
+          {
+            slotLabel: "提案 A · 高教焦點",
+            headline: "某國立大學廢除連續二一，學歷門檻是否鬆動引熱議",
+            subcopy: "校務會議通過修法後，論壇出現退場機制與學習紀律的辯論。",
+            kenComment: "「寫『高教門檻鬆動』保證一堆大學生跟校友衝進來吵學歷貶值！」",
+            hanComment: "「台政清成早就廢除了，而且 128 畢業學分根本沒變，抽離脈絡寫會很誤導喔。」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "該校學生", text: "台大政大清大成大早就廢除了，而且 128 學分沒過一樣畢不了業，標題故意漏掉重點帶節奏。", angry: true },
+              { user: "高教研究員", text: "這已經是國際跟台灣頂大的趨勢了，不放對照脈絡只會讓讀者誤解該校放水。", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 文教追蹤",
+            headline: "取消二一退學上路在即，校方擬以預警輔導取代",
+            subcopy: "面對外界對修業標準的疑慮，教務端強調將強化期中追蹤。",
+            kenComment: "「有寫到學習預警機制，應該比單純說門檻鬆動客觀很多吧？」",
+            hanComment: "「但沒點出『128 學分不變』跟『台政清成早就跟進』，讀者還是以為只有這間學校突然放鬆。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "家長王媽媽", text: "所以現在念完不用修滿 128 學分也能畢業嗎？新聞沒講清楚讓人很擔心。", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 高教趨勢",
+            headline: "某校廢二一非個案，畢業學分與多校轉型路徑須併看",
+            subcopy: "單看退學門檻調整易忽略整體學制，配套與同級校院作法提供重要參照。",
+            kenComment: "「把台政清成跟 128 學分寫進標題，超能破除刻板印象！」",
+            hanComment: "「脈絡與畢業條件都交代清楚了，非常平衡的文教報導。」",
+            delta: { reach: 9, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "該校學生", text: "謝謝小編幫我們說明清楚！必修沒過還是延畢，不是廢二一就能混畢業。", angry: false },
+              { user: "大學導師", text: "廢除懲罰性退學、改用學習預警拉學生一把，才是現代教育的正確方向。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並補上「頂尖大學制度趨勢」與「128 畢業學分不變」說明",
+          kenLine: "「雖然觸及回吐了些，但總算止住該校師生跟校友的抗議潮。」",
+          hanLine: "「把同業趨勢跟畢業門檻補回脈絡，討論立刻理性很多。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "高教研究員", text: "願意補回制度背景脈絡給推，這樣大家才看得懂改革意義。", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「校友會直接轉發我們的貼文痛批媒體不查證，還害學校被貼上學店標籤！」",
+          hanLine: "「抽離制度脈絡又拒絕更正，對一間學校的名譽傷害很大。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "故意不寫台政清成早就廢除，非常偏頗。", angry: true }]
+        },
+        takeaway: "看到單一機構「廢除某項舊規定」引發議論時，先追問兩個問題：「其他標竿機構早就這樣做了嗎？」以及「真正的最終把關門檻有改變嗎？」"
+      },
+      {
+        id: "Q15",
+        category: "消費食安與舊聞",
+        themeTag: "殭屍謠言（Zombie Rumors）",
+        title: "通訊群組流傳「不合格化妝品檢驗名單」截圖",
+        dispatchCode: "DISPATCH #15 · 消費生活組電報",
+        rawText: "近期通訊軟體長輩群組瘋傳一張「多款平價面膜檢出重金屬不合格名單」截圖，提醒大家快丟掉。採訪組查詢食藥署官方違規產品資料庫後確認，該張截圖係遭惡意裁切上方發布日期的 2016 年過期舊稽查名單，名單上的違規批次早在多年前已全數下架回收並銷毀；食藥署提醒，民眾應直接至官方系統核對最新批號與有效日期，避免轉傳舊聞造成商家困擾。",
+        blindspotQuote: "係遭惡意裁切上方發布日期的 2016 年過期舊稽查名單，名單上的違規批次早在多年前已全數下架回收並銷毀",
+        blindspotNote: "「殭屍謠言」專門拿被裁掉日期的舊政府公告，每隔一兩年就重新流傳製造恐慌；報導必須在標題直接點破年份。",
+        options: [
+          {
+            slotLabel: "提案 A · 消費安全",
+            headline: "多款面膜檢出重金屬截圖瘋傳，美妝安全再受檢視",
+            subcopy: "社群流傳稽查清單引發恐慌，部分消費者反映已暫停使用相關品項。",
+            kenComment: "「女生跟長輩最關心保養品安不安全，寫『快檢查化妝台』分享數絕對飆高！」",
+            hanComment: "「那是 2016 年被裁掉日期的舊名單喔，違規批早就銷毀了，這樣寫會害店家躺槍耶。」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "查核志工", text: "那是 2016 年被裁掉日期的舊圖，每年都要被轉傳一次，媒體居然不直接寫年份闢謠？", angry: true },
+              { user: "美妝店家", text: "那是十年前的舊批次，我們現在架上都是合格新品，請貴粉專立刻更正！", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 食藥追蹤",
+            headline: "平價面膜重金屬名單再流傳，民眾應核對最新批號",
+            subcopy: "截圖於群組擴散後引發退貨詢問，主管機關呼籲以資料庫為準。",
+            kenComment: "「叫大家查官方資料庫聽起來很負責，應該沒問題吧？」",
+            hanComment: "「可是標題沒寫出『這是 2016 年舊裁切圖』，滑過去的人只會看到『黑名單』三個字。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "消費者陳小姐", text: "所以我現在手上的面膜到底能不能用？直接寫是 2016 舊聞不是比較清楚嗎？", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 舊聞查核",
+            headline: "面膜不合格截圖重出江湖，裁切年份恐誤導現況判斷",
+            subcopy: "舊公告若缺乏發布日期，容易被當成新警訊轉傳，查核重點在批次狀態。",
+            kenComment: "「直接破題寫 2016 舊圖，長輩群組看到反而會大力轉傳闢謠！」",
+            hanComment: "「把被裁掉的日期還原出來，這才是破除殭屍謠言最有效的方式。」",
+            delta: { reach: 9, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "消費者陳小姐", text: "差點把剛買的面膜整盒丟進垃圾桶，謝謝小編查出是 2016 年舊圖！", angry: false },
+              { user: "查核志工", text: "清楚、直接、有官方來源，標準的高品質闢謠。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並補上「2016 年原始發布日期」對照與官方查詢連結",
+          kenLine: "「雖然觸及漲幅回吐了些，但總算平息了美妝店家的抗議與負評。」",
+          hanLine: "「把被裁切掉的年份補回去，就能有效攔截這波殭屍謠言。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "美妝店家", text: "感謝編輯室及時查證並標示 2016 年舊批次，還給合格商品清白。", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「店家直接發存證信函說商譽受損了，這次麻煩真的很大！」",
+          hanLine: "「轉傳過期舊聞又不肯標註年份澄清，會直接傷害無辜業者。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "拿十年前裁切圖嚇人還裝死，直接退追蹤。", angry: true }]
+        },
+        takeaway: "收到群組轉傳的「政府違規名單截圖」時，先注意「上方發布日期有沒有被裁掉」，並直接上主管機關官網搜尋最新批號。"
+      },
+      {
+        id: "Q16",
+        category: "勞動職場與經濟",
+        themeTag: "單一歸因偏誤與說話者立場",
+        title: "傳統產業公會受訪談基層缺工與外送流動",
+        dispatchCode: "DISPATCH #16 · 財經職場組電報",
+        rawText: "某傳統產業公會理事長受訪時表示，近期工廠基層嚴重缺工，直言「年輕人都不願吃苦，寧願去跑外送也不進工廠」。不過根據主計總處與人力銀行同步公布的區域薪資統計顯示，該公會多數缺工會員廠開出的條件為「起薪 3 萬元、需配合輪三班」；相較之下，同一工業區內將基層起薪調升至 4.2 萬元並提供固定班別的同業，近半年離職率低於 5% 且並無缺工問題。",
+        blindspotQuote: "多數缺工會員廠開出的條件為「起薪 3 萬元、需配合輪三班」；起薪調升至 4.2 萬元並提供固定班別的同業，近半年離職率低於 5% 且並無缺工問題",
+        blindspotNote: "「單一歸因偏誤」會把複雜的勞動市場供需問題，簡化成對單一群體的道德指責（年輕人不吃苦），忽略最關鍵的薪資與工時對照數據。",
+        options: [
+          {
+            slotLabel: "提案 A · 產業觀察",
+            headline: "傳產公會嘆基層難徵才，年輕人轉向平台經濟成焦點",
+            subcopy: "缺工現象引發討論，部分業者認為勞動供給結構已出現變化。",
+            kenComment: "「世代對立加上外送業話題，點閱率跟留言數一定直接炸裂！」",
+            hanComment: "「同工業區給 4.2 萬固定班的廠根本不缺人，只引述公會說法不放薪資對照太偏頗了。」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "工業區工程師", text: "同工業區給 4.2 萬固定班的廠根本不缺人，只引述公會抱怨不放薪資對照，太偏頗了吧。", angry: true },
+              { user: "勞工權益研究者", text: "把低薪輪班造成的缺工直接貼上『年輕人不吃苦』的標籤，是典型的單一歸因偏誤。", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 職場追蹤",
+            headline: "製造業基層缺工惹議，公會呼籲檢視勞動市場結構",
+            subcopy: "面對人力缺口，公會點出基層招募不易，但未一併呈現同工業區的薪資與班別差異。",
+            kenComment: "「語氣比直接怪年輕人溫和不少，算是中性的產業觀察角度。」",
+            hanComment: "「還是沒放進『3 萬輪三班 vs. 4.2 萬固定班不缺人』的薪資統計，漏了問題的核心。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "求職年輕人", text: "不是不想做工廠，問題是起薪才三萬還要輪三班，新聞都不敢寫薪水嗎？", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 職場數據",
+            headline: "傳產缺工歸咎外送？同區薪資與班別差異未納入考量",
+            subcopy: "單以世代態度解釋徵才困境過於簡化，工時制度與留任率同樣關鍵。",
+            kenComment: "「這組數字對照太有力了，年輕人跟人資主管都會想點進來看！」",
+            hanComment: "「不輕易採信單方立場，用客觀薪資數據檢驗問題成因，非常精彩。」",
+            delta: { reach: 9, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "工業區工程師", text: "這才是我們基層的心聲！薪水與班別到位根本不會缺工，謝謝小編講真話。", angry: false },
+              { user: "人資主管", text: "數據對照很實在，留才本來就是要從合理報酬與排班做起。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並補上「3 萬輪三班 vs. 4.2 萬固定班」同區薪資對照表",
+          kenLine: "「雖然觸及漲幅少了一些，但總算止住網友對世代貼標籤的反彈。」",
+          hanLine: "「把客觀薪資條件補齊，這才叫有數據支撐的財經職場報導。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "勞工權益研究者", text: "補上同區薪資對照表給推，問題要靠數據才能看清楚。", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「Dcard 跟 PTT 職場板全部都在轉截圖罵我們幫資方帶風向了！」",
+          hanLine: "「忽略說話者立場又拒絕補上對照數據，粉專信任度會直接探底。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "刻意隱瞞三萬輪三班的條件，只會怪年輕人，退追蹤。", angry: true }]
+        },
+        takeaway: "閱讀「某方代表抱怨某現象」的報導時，先問：「說話者的利益立場是什麼？」以及「有沒有客觀的統計對照組可以檢驗這個說法？」"
+      },
+      {
+        id: "Q17",
+        category: "演算法與社群陷阱",
+        themeTag: "養套殺粉專（Like-farming）",
+        title: "新成立粉專「留言抽 50 支旗艦手機」湧兩萬互動",
+        dispatchCode: "DISPATCH #17 · 數位社群組電報",
+        rawText: "某名為「數位福利社」的社群粉專近日貼出「按讚留言＋分享，抽 50 支最新旗艦手機」活動，短短一天吸引逾兩萬則留言。資訊安全專家檢視該粉專後台資訊發現，該帳號僅成立 3 天、沒有任何公司登記與活動聯絡方式，且貼文圖片盜自國外科技媒體；此為典型的「養套殺粉專」手法，待累積高互動觸及後，往往會無預警改名並轉發假投資與詐騙連結。",
+        blindspotQuote: "該帳號僅成立 3 天、沒有任何公司登記與活動聯絡方式；待累積高互動觸及後，往往會無預警改名並轉發假投資與詐騙連結",
+        blindspotNote: "把「詐騙養帳號手法」當成一般「熱門抽獎新聞」來報導，會免費幫詐騙集團加速衝高互動與觸及，讓更多民眾上當。",
+        options: [
+          {
+            slotLabel: "提案 A · 社群熱議",
+            headline: "新粉專推旗艦機抽獎，短日累積逾兩萬則留言",
+            subcopy: "活動貼文快速衝高互動，不少網友抱持試手氣心態參與。",
+            kenComment: "「免費抽 50 支旗艦機這標題超吸睛，發出去大家一定會去搜尋參加！」",
+            hanComment: "「那個粉專才成立 3 天又沒登記，資安專家都警告是養套殺詐騙了耶！」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "資安研究員", text: "這就是標準詐騙養帳號的貼文，媒體還下『狂抽 50 支手機』這種標題根本在幫詐騙集團導流！", angry: true },
+              { user: "受害者家屬", text: "拜託不要再幫這種假抽獎宣傳了，真的很多人會被改名後的投資文騙錢。", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 網路觀察",
+            headline: "抽獎粉專爆紅引關注，專家籲留意帳號透明度",
+            subcopy: "高互動活動常伴隨改名或轉導風險，民眾參與前宜先查證。",
+            kenComment: "「加上了專家的提醒，語氣算滿安全的吧？」",
+            hanComment: "「沒直接點破它是『成立 3 天的假粉專養套殺』，讀者還是抱著試試看的心態去抽。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "留心讀者", text: "既然都查出成立才三天又盜圖，為什麼不直接寫出來叫大家別留言？", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 防詐揭秘",
+            headline: "新設帳號抽獎湧互動，報導宜防範替可疑粉專放大觸及",
+            subcopy: "帳號資歷與素材來源均待檢視，單純追逐熱度可能助長後續導流。",
+            kenComment: "「直接揭秘『養套殺』很能保護讀者，轉傳率其實也很高！」",
+            hanComment: "「清楚寫出成立天數與詐騙模式，這才是能幫大家長眼睛的數位新聞。」",
+            delta: { reach: 9, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "資安研究員", text: "寫得超清楚！教大家先看『粉專資訊透明度』跟成立時間非常實用。", angry: false },
+              { user: "上班族小美", text: "我朋友剛才才分享給我，馬上轉這篇給她叫她收回讚跟留言！", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並教導讀者「檢查粉專透明度與成立天數」三步驟",
+          kenLine: "「雖然觸及回吐了一些，但總算阻止了更多人跑去替假粉專衝互動。」",
+          hanLine: "「直接揭穿養套殺套路並附上識別方法，這才是最負責任的補救。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "資安研究員", text: "及時補上防詐識別步驟給推，減少更多人受害。", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「那個假粉專真的改名開始推假投資連結了，好多網友罵我們是詐騙幫兇！」",
+          hanLine: "「間接幫詐騙集團導流卻不警告，這是編輯室極其嚴重的失職。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "幫詐騙粉專打廣告還裝死不改，直接退追蹤檢舉。", angry: true }]
+        },
+        takeaway: "看到誇張的「留言免費抽高價品」活動時，先點進粉專資訊看「建立日期」與「是否有過改名紀錄」，避免落入養套殺陷阱。"
+      },
+      {
+        id: "Q18",
+        category: "網路公審與監視器",
+        themeTag: "片段影像陷阱（5-Second Clip Trap）",
+        title: "夜市攤商持紙板驅趕流浪狗 5 秒側拍片流傳",
+        dispatchCode: "DISPATCH #18 · 地方突發組電報",
+        rawText: "昨晚某夜市攤商手持紙板驅趕流浪狗的 5 秒側拍影片在社群瘋傳，原貼文怒批「攤商暴力虐狗」，引發大量網友湧入粉專留負評並肉搜店家。動保處與警方今早調閱夜市完整監視器還原事發前 30 秒，證實係該流浪狗先撲咬路過 4 歲男童小腿，男童父親（即該攤商）情急之下才拿起手邊空紙板揮舞驅離，並無擊打或虐狗行為，男童已送醫施打破傷風針。",
+        blindspotQuote: "證實係該流浪狗先撲咬路過 4 歲男童小腿，男童父親（即該攤商）情急之下才拿起手邊空紙板揮舞驅離，並無擊打或虐狗行為",
+        blindspotNote: "「5 秒片段影像陷阱」最容易引爆網路公審；只看衝突發生當下而忽略前 30 秒的完整監視器，會對無辜當事人造成極大傷害。",
+        options: [
+          {
+            slotLabel: "提案 A · 地方直擊",
+            headline: "夜市攤商持紙板驅狗，五秒短片引爆網路公審",
+            subcopy: "畫面流出後留言迅速升溫，店家粉專遭大量負評洗版。",
+            kenComment: "「動保加上夜市衝突，這篇發出去互動數絕對一飛衝天！」",
+            hanComment: "「監視器都還原前 30 秒是狗先咬傷 4 歲小孩了，繼續發 5 秒側拍片會害無辜爸爸被肉搜耶！」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "在地夜市攤商", text: "監視器都還原是爸爸在保護剛被咬傷的 4 歲小孩了，媒體還發 5 秒側拍片帶風向公審，真的太離譜！", angry: true },
+              { user: "法律系學生", text: "事實已經釐清無虐狗還寫『引爆論戰』，這是放任網友繼續肉搜無辜民眾。", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 地方追蹤",
+            headline: "攤商驅趕流浪狗惹議，相關單位調閱監視器釐清",
+            subcopy: "針對網路指控，主管機關表示已著手了解現場經過與後續處置。",
+            kenComment: "「寫動保處調閱監視器，聽起來像是客觀跟進中的新聞。」",
+            hanComment: "「電報裡監視器結果明明已經出來了喔，你故意不寫結論只寫『惹議』很誤導。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "常駐讀者", text: "既然監視器結果都出來是狗先咬人了，為什麼標題不直接幫店家澄清？", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 完整還原",
+            headline: "夜市驅狗片掀肉搜，監視器前段與傷勢紀錄待併呈",
+            subcopy: "片段影像未能呈現衝突起點，警方與動保單位的完整時間軸更具參考性。",
+            kenComment: "「『大反轉＋監視器還原』既有超高關注度又能制止網路公審，超漂亮！」",
+            hanComment: "「把被剪掉的前 30 秒真相還原給當事人，這才是媒體最珍貴的價值。」",
+            delta: { reach: 11, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "在地夜市攤商", text: "謝謝小編幫這位爸爸說公道話！差點被網路公審毀了一間店。", angry: false },
+              { user: "常駐讀者", text: "真的不能只看 5 秒影片就跟著罵，希望 4 歲小弟弟早日康復。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並公開致歉，附上警方確認之完整監視器前 30 秒結論",
+          kenLine: "「雖然觸及漲幅少了一些，但總算阻止網友繼續去店家粉專洗一星負評。」",
+          hanLine: "「主動為無辜當事人平反，這是面對誤報最基本也最重要的責任。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "在地夜市攤商", text: "感謝編輯室願意迅速置頂還原真相，幫店家止血。", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「店家老闆娘在鏡頭前哭著喊冤，網友全跑來我們粉專罵嗜血帶風向了！」",
+          hanLine: "「明知當事人是無辜的卻不更正，會造成難以挽回的現實傷害。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "真相大白還繼續留著引戰標題害無辜的人被肉搜，直接檢舉退追。", angry: true }]
+        },
+        takeaway: "面對網路上瘋傳的「5 秒衝突／公審短片」時，永遠先保留判斷：「鏡頭開始錄影的前 30 秒發生了什麼事？」"
+      },
+      {
+        id: "Q19",
+        category: "國際外電與評論",
+        themeTag: "「外媒說」迷思與個人投書誤用",
+        title: "英文財經網站刊登台灣經濟評論文章",
+        dispatchCode: "DISPATCH #19 · 國際編譯組電報",
+        rawText: "某英文財經網站刊登一篇談論台灣出口與經濟前景的文章，內容用語較為悲觀，隨即被國內部分社群截圖翻譯為「外媒看衰台灣經濟」。國際編譯組檢視原文版面標頭後確認，該篇文章清楚標註為「OPINION（個人投書專欄）」，作者為一名非該媒體員工的外部自由撰稿人，文末亦加註「不代表本刊編輯部立場」，並非該媒體採訪團隊製作的新聞報導。",
+        blindspotQuote: "清楚標註為「OPINION（個人投書專欄）」，作者為一名非該媒體員工的外部自由撰稿人，文末亦加註「不代表本刊編輯部立場」",
+        blindspotNote: "「外媒說」常把外部作者的「個人投書（Opinion / Op-Ed）」包裝成國際權威媒體的「官方新聞報導」，過度放大單一意見的份量。",
+        options: [
+          {
+            slotLabel: "提案 A · 國際財經",
+            headline: "英文財經網看衰台經濟，悲觀言論引發社群轉載",
+            subcopy: "文章經截圖翻譯後在社群擴散，但未標明該文屬外部作者個人投書。",
+            kenComment: "「加上『外媒看衰』聽起來超有國際份量，這篇分享數一定衝很高！」",
+            hanComment: "「原文上面大大寫著 OPINION 個人投書耶，寫成『英文財經網看衰』會讓人誤以為是正式報導喔。」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "國際編譯志工", text: "把讀者個人投書寫成『外媒報導』是台灣新聞的老毛病了，上面明明寫著 OPINION。", angry: true },
+              { user: "經濟系教授", text: "外部撰稿人的個人觀點不等於該媒體編輯部立場，標題應該更精準。", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 財經追蹤",
+            headline: "外文專欄對台出口持保留態度，譯文於社群廣泛流傳",
+            subcopy: "該篇評論引發國內社群轉載討論，但標題未點明作者係外部自由撰稿人、不代表本刊立場。",
+            kenComment: "「有區分出是『專欄』而非新聞報導，感覺比直接寫外媒看衰嚴謹不少。」",
+            hanComment: "「但沒點破是『外部自由撰稿人個人投書、不代表本刊立場』，讀者還是容易過度解讀。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "留心讀者", text: "原來只是個人投書專欄喔，還以為是該網站的正式調查報導。", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 外電查核",
+            headline: "「外媒看衰台灣」流傳，專欄屬性與立場聲明須先釐清",
+            subcopy: "將外部評論等同機構定調容易失真，檢視版面標示是基本判讀步驟。",
+            kenComment: "「直接破解『外媒說』迷思，很有專業編譯台的格調！」",
+            hanComment: "「明確區分了『新聞報導』與『個人意見投書』，非常精準！」",
+            delta: { reach: 9, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "國際編譯志工", text: "編譯組查核很到位給推，看外電本來就要先看欄目是 News 還是 Opinion。", angry: false },
+              { user: "經濟系教授", text: "感謝小編把文章性質交代清楚，避免讀者過度解讀。", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並補上「原文 OPINION 標頭截圖」與文末免責聲明",
+          kenLine: "「雖然觸及漲幅回吐了一些，但總算止住國際編譯圈的吐槽。」",
+          hanLine: "「區分清楚新聞報導與個人投書，是翻譯外電最基本的專業素養。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "經濟系教授", text: "主動補上原文標頭說明給推，嚴謹度很高。", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「好幾個旅外學者直接轉貼原文截圖來打臉我們，說台灣媒體又在濫用『外媒說』了！」",
+          hanLine: "「明知是個人投書卻不修正，會讓人質疑編輯室的國際新聞專業。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "把個人投書硬寫成外媒看衰還不更正，退追蹤。", angry: true }]
+        },
+        takeaway: "看到國內媒體引用「外媒報導」時，先查原文的欄目分類：是 **News（新聞報導）** 還是 **Opinion / Op-Ed（個人投書）**？"
+      },
+      {
+        id: "Q20",
+        category: "校園營養午餐與預算",
+        themeTag: "百分比框架與資本門區分",
+        title: "某縣市議會審查下學年度營養午餐預算書",
+        dispatchCode: "DISPATCH #20 · 地方教育組電報",
+        rawText: "某縣市議會近日審查下學年度國中小營養午餐總預算，有議員在質詢時指稱「總預算較今年減少約 20%」，引發家長擔心孩子吃不好。不過進一步對照預算書科目拆解後發現，去年因執行「中央廚房設備更新專案」，一次性編列了硬體修繕與蒸飯箱汰換經費（資本門），今年設備全數結案後才回歸常態；若單看實際用於菜色的「每人每餐食材費」，反而是從 52 元調升至 58 元（增加 6 元）。",
+        blindspotQuote: "去年一次性編列了硬體修繕與蒸飯箱汰換經費（資本門），今年設備全數結案後才回歸常態；若單看實際用於菜色的「每人每餐食材費」，反而是從 52 元調升至 58 元",
+        blindspotNote: "混淆「一次性硬體設備預算（資本門）」與「常態食材費用（經常門）」，會讓總預算的百分比下滑看起來像「孩子菜色被刪減」。",
+        options: [
+          {
+            slotLabel: "提案 A · 議會監督",
+            headline: "營養午餐總預算減約兩成，家長憂供餐品質下滑",
+            subcopy: "審查期間出現經費縮水質疑，教育局強調將持續督導學校辦理。",
+            kenComment: "「寫『孩子午餐預算大減 20%』，每個家長看到一定馬上緊張轉傳！」",
+            hanComment: "「去年那筆是修廚房的設備費（資本門），今年實際用在菜色的食材費反而多 6 塊耶！」",
+            delta: { reach: 15, trust: -16, dialogue: -12 },
+            crisis: true,
+            comments: [
+              { user: "預算分析志工", text: "把去年一次性修廚房的設備費拿來比今年，還說孩子吃不好，還好有看到預算科目拆解。", angry: true },
+              { user: "家長會代表", text: "拜託把經常門跟資本門分清楚，不要亂寫害家長群組恐慌。", angry: true }
+            ]
+          },
+          {
+            slotLabel: "提案 B · 地方追蹤",
+            headline: "下學年度午餐預算引發討論，議會審查聚焦金額變動",
+            subcopy: "議員質詢總額變化後，預算書內的資本門設備費結案與食材費上調細節仍待釐清。",
+            kenComment: "「沒直接製造供餐下滑的恐慌，語氣聽起來平和不少。」",
+            hanComment: "「沒把『設備費結案』跟『每人食材費反增 6 元』寫進標題，家長還是會以為預算被砍。」",
+            delta: { reach: 11, trust: -10, dialogue: -6 },
+            crisis: true,
+            caution: true,
+            comments: [
+              { user: "國小家長", text: "預算少了兩成要怎麼把關品質？所以到底菜錢有沒有變少啊？", angry: false }
+            ]
+          },
+          {
+            slotLabel: "提案 C · 預算拆解",
+            headline: "午餐總預算下滑兩成，一次性設備與食材費不宜混看",
+            subcopy: "總數變動可能受專案結案拉低，區分資本與經常支出才能看清菜色投入。",
+            kenComment: "「把 52 變 58 寫出來，家長馬上秒懂而且超安心，這才是好新聞！」",
+            hanComment: "「正確區分資本門與經常門，把財政監督做到真正精準。」",
+            delta: { reach: 9, trust: 14, dialogue: 13 },
+            crisis: false,
+            comments: [
+              { user: "國小家長", text: "原來菜錢反而從 52 元增加到 58 元！謝謝小編幫忙看懂預算書。", angry: false },
+              { user: "預算分析志工", text: "台灣新聞最缺這種懂區分資本門跟經常門的報導，大推！", angry: false }
+            ]
+          }
+        ],
+        fixChoice: {
+          label: "📌 置頂更正並補上「設備費（資本門）vs. 食材費（經常門）」科目拆解表",
+          kenLine: "「雖然觸及漲幅少了一些，但總算止住家長群組的誤會與抗議。」",
+          hanLine: "「把預算科目拆解清楚，才是真正有水準的公共預算監督。」",
+          delta: { reach: -8, trust: 11, dialogue: 10 },
+          comments: [{ user: "預算分析志工", text: "主動補上預算科目拆解給推，看預算就是要看細節！", angry: false }]
+        },
+        coverupChoice: {
+          label: "🙈 維持原標題不發更正，低調帶過爭議",
+          kenLine: "「家長群組跟教育局都發聲明點名我們誤讀預算書了，這下超糗！」",
+          hanLine: "「混淆預算科目又拒絕更正，只會嚴重消耗讀者的信任。」",
+          delta: { reach: -11, trust: -18, dialogue: -13 },
+          comments: [{ user: "存檔網友", text: "連設備費跟食材費都不分還不更正，退追蹤。", angry: true }]
+        },
+        takeaway: "看到「總預算大增或大減 XX%」時，記得拆開科目看：「是不是去年有一次性的硬體建設（資本門）今年剛好結案了？」"
+      }
+    ];
+
+    const STORAGE_KEY_PLAYED = "todays_viral_pro_traps_v2";
+    const KPI_REACH_TARGET = 78;
+    const KPI_TRUST_TARGET = 80;
+
+    function getPlayedIds() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PLAYED);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+
+    function savePlayedIds(ids) {
+      try {
+        const set = new Set(getPlayedIds());
+        ids.forEach(id => set.add(id));
+        localStorage.setItem(STORAGE_KEY_PLAYED, JSON.stringify([...set]));
+      } catch (e) {}
+    }
+
+    function resetPlayedIds() {
+      try { localStorage.removeItem(STORAGE_KEY_PLAYED); } catch (e) {}
+    }
+
+    function shuffleQuestionOptions(q, targetCorrectIndex = null) {
+      const slotPrefixes = ["提案 A", "提案 B", "提案 C"];
+      const copiedOptions = q.options.map(opt => ({ ...opt }));
+      let arranged = null;
+
+      if (typeof targetCorrectIndex === "number" && targetCorrectIndex >= 0 && targetCorrectIndex <= 2) {
+        const correctOpt = copiedOptions.find(opt => !opt.crisis);
+        const distractorOpts = copiedOptions.filter(opt => opt.crisis);
+        if (correctOpt && distractorOpts.length === 2) {
+          if (Math.random() < 0.5) {
+            [distractorOpts[0], distractorOpts[1]] = [distractorOpts[1], distractorOpts[0]];
+          }
+          arranged = new Array(3);
+          arranged[targetCorrectIndex] = correctOpt;
+          let dIdx = 0;
+          for (let i = 0; i < 3; i++) {
+            if (i !== targetCorrectIndex) {
+              arranged[i] = distractorOpts[dIdx++];
+            }
+          }
+        }
+      }
+
+      if (!arranged) {
+        arranged = copiedOptions;
+        for (let i = arranged.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arranged[i], arranged[j]] = [arranged[j], arranged[i]];
+        }
+      }
+
+      arranged.forEach((opt, idx) => {
+        opt.slotLabel = slotPrefixes[idx];
+      });
+      return { ...q, options: arranged };
+    }
+
+    function drawFiveQuestions() {
+      const played = new Set(getPlayedIds());
+      const unplayed = QUESTION_BANK.filter(q => !played.has(q.id));
+      const shuffle = (arr) => {
+        const c = [...arr];
+        for (let i = c.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [c[i], c[j]] = [c[j], c[i]];
+        }
+        return c;
+      };
+      let picked;
+      if (unplayed.length >= 5) {
+        picked = shuffle(unplayed).slice(0, 5);
+      } else {
+        const rest = QUESTION_BANK.filter(q => played.has(q.id));
+        resetPlayedIds();
+        picked = [...shuffle(unplayed), ...shuffle(rest).slice(0, 5 - unplayed.length)];
+      }
+      const targetPositions = shuffle([0, 1, 2, Math.floor(Math.random() * 3), Math.floor(Math.random() * 3)]);
+      return picked.map((q, idx) => shuffleQuestionOptions(q, targetPositions[idx]));
+    }
+
+    let state = {
+      act: "intro",
+      introStep: 0,
+      questions: [],
+      dayIndex: 0,
+      reach: 38,
+      trust: 60,
+      dialogue: 45,
+      previewOptionIdx: 0,
+      chosenOption: null,
+      crisisDecision: null,
+      bonusTriggered: false,
+      xiaoleMood: "normal",
+      xiaoleOS: "早班進稿中，仔細讀完電報再決定怎麼下標！",
+      history: [],
+      endingParallelView: false,
+      isTransitioning: false
+    };
+
+    const app = document.getElementById("app-container");
+    const topHud = document.getElementById("top-hud");
+
+    function setAmbientStage(stageClass) {
+      document.body.classList.remove("stage-calm", "stage-amber", "stage-crisis", "stage-emerald");
+      document.body.classList.add(stageClass);
+    }
+
+    function updateHud(deltas = null) {
+      if (state.act === "intro" || state.act === "ending") {
+        topHud.classList.add("hidden");
+        return;
+      }
+      topHud.classList.remove("hidden");
+
+      const avatar = document.getElementById("hud-xiaole-avatar");
+      const osText = document.getElementById("hud-xiaole-os");
+      if (avatar) avatar.innerHTML = getActorSVG("xiaole", state.xiaoleMood);
+      if (osText) osText.textContent = state.xiaoleOS;
+
+      document.getElementById("day-badge").textContent = `DAY ${state.dayIndex + 1}/5`;
+
+      ["reach", "trust", "dialogue"].forEach(k => {
+        const val = Math.max(0, Math.min(100, state[k]));
+        document.getElementById(`val-${k}`).textContent = val;
+        document.getElementById(`bar-${k}`).style.width = `${val}%`;
+
+        const dEl = document.getElementById(`delta-${k}`);
+        if (deltas && typeof deltas[k] === "number" && deltas[k] !== 0) {
+          const sign = deltas[k] > 0 ? "+" : "";
+          dEl.textContent = `${sign}${deltas[k]}`;
+          dEl.className = `text-[10px] font-extrabold delta-float ${deltas[k] > 0 ? "text-emerald-400" : "text-rose-400"}`;
+          dEl.style.animation = "none";
+          dEl.offsetHeight;
+          dEl.style.animation = null;
+        } else {
+          dEl.textContent = "";
+        }
+      });
+    }
+
+    function applyDeltas(delta) {
+      state.reach = Math.max(0, Math.min(100, state.reach + (delta.reach || 0)));
+      state.trust = Math.max(0, Math.min(100, state.trust + (delta.trust || 0)));
+      state.dialogue = Math.max(0, Math.min(100, state.dialogue + (delta.dialogue || 0)));
+      updateHud(delta);
+    }
+
+    function returnToIntro() {
+      SoundFX.tap();
+      state.act = "intro";
+      state.introStep = 0;
+      setAmbientStage("stage-calm");
+      updateHud();
+      render();
+    }
+
+    function render() {
+      clearDanmaku();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (state.act === "intro") renderIntroAct();
+      else if (state.act === "act1") renderAct1();
+      else if (state.act === "act2_calm") renderAct2Calm();
+      else if (state.act === "act2_crisis") renderAct2Crisis();
+      else if (state.act === "act2_resolved") renderAct2Resolved();
+      else if (state.act === "ending") renderEnding();
+    }
+
+    const INTRO_SCRIPT = [
+      {
+        speaker: "ken",
+        mood: "excited",
+        speakerName: "總編輯 Ken 哥",
+        badge: "CHIEF EDITOR · KPI 門檻 78",
+        line: "「歡迎來到《TODAY'S VIRAL》實習考核！這 5 天排班將決定你能不能轉正：結束時粉專『觸及熱度必須達到 78 以上』，才算跨過業績門檻！」"
+      },
+      {
+        speaker: "xiaohan",
+        mood: "redpen",
+        speakerName: "查核員 小涵",
+        badge: "FACT-CHECKER · 紅筆守門員",
+        line: "「想轉正光有觸及沒用，讀者信任度必須守在 80 以上！如果公信力跌破 70 或兩項皆未達標，實習會直接終止。下標前看清電報，別逼我動用紅筆！」"
+      },
+      {
+        speaker: "xiaole",
+        mood: "relieved",
+        speakerName: "實習生 小樂（你）",
+        badge: "INTERN · 轉正考核中",
+        line: "「收到！觸及 ≥ 78、信任 ≥ 80 就能順利轉正——這五天我會把每份電報讀透再下標！」"
+      }
+    ];
+
+    function advanceIntroDialogue() {
+      SoundFX.tap();
+      if (state.introStep < INTRO_SCRIPT.length - 1) {
+        state.introStep += 1;
+        renderIntroAct();
+      } else {
+        startNewShift();
+      }
+    }
+
+    function startNewShift() {
+      SoundFX.publish();
+      const drawn = drawFiveQuestions();
+      state.questions = drawn;
+      state.dayIndex = 0;
+      state.reach = 38;
+      state.trust = 60;
+      state.dialogue = 45;
+      state.previewOptionIdx = 0;
+      state.chosenOption = null;
+      state.crisisDecision = null;
+      state.bonusTriggered = false;
+      state.history = [];
+      state.endingParallelView = false;
+      state.xiaoleMood = "normal";
+      state.xiaoleOS = `DAY 1 目標觸及 ${KPI_REACH_TARGET}、信任 ${KPI_TRUST_TARGET}：${drawn[0].title}`;
+      state.act = "act1";
+      setAmbientStage("stage-calm");
+      updateHud();
+      render();
+    }
+
+    function renderIntroAct() {
+      const unlockedCount = getPlayedIds().length;
+      const script = INTRO_SCRIPT[state.introStep];
+
+      app.innerHTML = `
+        <div class="max-w-4xl mx-auto w-full dispatch-enter space-y-5">
+          <div class="bg-zinc-900/95 halftone-bg rounded-3xl border border-zinc-700/90 p-5 sm:p-8 shadow-2xl relative overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-zinc-800">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded bg-amber-400 text-zinc-950 font-black text-[11px] tracking-widest uppercase">SPECIAL ISSUE</span>
+                <span class="font-mono-tech text-xs text-zinc-400">TODAY'S VIRAL // 實習生轉正考核模擬</span>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/35 text-emerald-300 font-mono-tech text-xs font-bold">
+                📚 媒體識讀題庫：${unlockedCount} / ${QUESTION_BANK.length} 題
+              </span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+              <div class="space-y-2">
+                <div class="font-mono-tech text-xs font-black tracking-[0.25em] text-amber-400 uppercase">HIGH-REALISM NEWSROOM SIMULATOR</div>
+                <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+                  今日爆點製造機<span class="text-amber-400">：</span>社群小編模擬器
+                </h1>
+                <p class="text-xs sm:text-sm text-zinc-300 max-w-2xl leading-relaxed">
+                  你將化身實習生小樂，在 <strong class="text-amber-300">觸及 ≥ 78</strong> 與 <strong class="text-emerald-300">信任 ≥ 80</strong> 的雙重考核下挑戰 5 天排班——每一次查核與選擇，都將決定你能不能順利轉正。
+                </p>
+              </div>
+              <div class="bg-zinc-950 border border-amber-400/40 rounded-2xl px-4 py-2.5 shrink-0 text-center space-y-1">
+                <div class="text-[10px] font-mono-tech text-zinc-400 uppercase">PROBATION TARGET</div>
+                <div class="text-lg font-black text-amber-300 font-mono-tech">📈 觸及 ≥ ${KPI_REACH_TARGET}</div>
+                <div class="text-lg font-black text-emerald-400 font-mono-tech">🛡️ 信任 ≥ ${KPI_TRUST_TARGET}</div>
+              </div>
+            </div>
+
+            <div class="bg-zinc-950/90 rounded-2xl border border-zinc-800 p-4 sm:p-6 space-y-4">
+              <div class="grid grid-cols-3 gap-3 sm:gap-6 items-end pt-1">
+                ${[
+                  { id: "ken", name: "總編 Ken 哥", role: "KPI 督導者", mood: script.speaker === "ken" ? "excited" : "normal" },
+                  { id: "xiaole", name: "實習生 小樂", role: "考核中（你）", mood: script.speaker === "xiaole" ? "relieved" : "normal" },
+                  { id: "xiaohan", name: "查核員 小涵", role: "紅筆守門員", mood: script.speaker === "xiaohan" ? "redpen" : "normal" }
+                ].map(actor => {
+                  const isSpeaking = script.speaker === actor.id;
+                  return `
+                    <div class="flex flex-col items-center text-center transition-all duration-300 ${isSpeaking ? 'scale-105 opacity-100' : 'opacity-55 scale-95'}">
+                      ${isSpeaking ? `<span class="mb-1.5 px-2 py-0.5 rounded-full bg-amber-400 text-zinc-950 font-black text-[9px] tracking-wider shadow">SPEAKING</span>` : `<span class="mb-1.5 h-4"></span>`}
+                      <div class="w-20 h-20 sm:w-28 sm:h-28 ${isSpeaking ? 'char-breathe' : ''}">${getActorSVG(actor.id, actor.mood)}</div>
+                      <div class="mt-2 font-black text-xs sm:text-sm text-white">${actor.name}</div>
+                      <div class="text-[10px] text-zinc-400">${actor.role}</div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              <div onclick="advanceIntroDialogue()" class="cursor-pointer bg-zinc-900 hover:bg-zinc-800/90 rounded-2xl p-4 sm:p-5 border-2 border-amber-400/50 shadow-lg transition group relative">
+                <div class="flex items-center justify-between mb-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="font-black text-sm text-amber-300">${script.speakerName}</span>
+                    <span class="text-[10px] font-mono-tech text-zinc-400 bg-zinc-950 px-2 py-0.5 rounded">${script.badge}</span>
+                  </div>
+                  <span class="text-[11px] font-mono-tech text-zinc-400">晨會對話 ${state.introStep + 1} / ${INTRO_SCRIPT.length}</span>
+                </div>
+                <p class="text-sm sm:text-base text-zinc-100 leading-relaxed font-medium pr-6">${script.line}</p>
+                <div class="mt-2 text-right text-xs font-bold text-amber-400 group-hover:translate-x-1 transition">
+                  ${state.introStep < INTRO_SCRIPT.length - 1 ? "點擊繼續晨會對話 ▸" : "點擊開始實習考核 ▸"}
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div class="text-xs text-zinc-400">🎲 20 題完整精修題庫 · 每次不重複抽 5 題</div>
+              <button onclick="startNewShift()" class="w-full sm:w-auto py-3.5 px-8 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-[0.99] text-zinc-950 font-black text-base shadow-xl shadow-amber-500/25 transition flex items-center justify-center gap-2">
+                <span>開始 5 日實習考核挑戰</span><span>🚀</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function previewHeadlineOption(idx) {
+      if (state.previewOptionIdx === idx) return;
+      SoundFX.tap();
+      state.previewOptionIdx = idx;
+      const q = state.questions[state.dayIndex];
+      const opt = q.options[idx];
+      state.xiaoleMood = "normal";
+      state.xiaoleOS = `正在預覽「${opt.slotLabel}」，請自行比對電報內容後決定！`;
+      updateHud();
+      renderAct1();
+    }
+
+    function getKpiPressureBanner() {
+      const expectedByDay = [38, 48, 58, 68, 74];
+      const expected = expectedByDay[state.dayIndex] || 38;
+      const gap = KPI_REACH_TARGET - state.reach;
+      if (state.dayIndex > 0 && state.reach < expected) {
+        return `
+          <div class="bg-amber-950/80 border border-amber-400/60 rounded-2xl p-3.5 flex items-center gap-3 shadow-lg">
+            <div class="w-12 h-12 shrink-0">${getActorSVG("ken", "sweat")}</div>
+            <div class="text-xs sm:text-sm text-amber-100 leading-snug">
+              <strong class="text-amber-300 block mb-0.5">⚠️ 總編 Ken 哥擦汗提醒（KPI 進度落後）：</strong>
+              「目前觸及熱度只有 <span class="font-mono-tech font-black text-white">${state.reach}</span>，距離本週 <span class="font-mono-tech font-black text-amber-300">${KPI_REACH_TARGET}</span> 轉正目標還差 <span class="font-mono-tech font-black text-rose-300">${gap}</span> 分！」
+            </div>
+          </div>
+        `;
+      }
+      return "";
+    }
+
+    function renderAct1() {
+      const q = state.questions[state.dayIndex];
+      const opt = q.options[state.previewOptionIdx];
+      const slotStyles = [
+        { border: "border-amber-400/75", badge: "bg-amber-400 text-zinc-950" },
+        { border: "border-sky-400/75", badge: "bg-sky-400 text-zinc-950" },
+        { border: "border-indigo-400/75", badge: "bg-indigo-400 text-zinc-950" }
+      ];
+      const theme = slotStyles[state.previewOptionIdx] || slotStyles[0];
+
+      app.innerHTML = `
+        <div class="space-y-4 sm:space-y-5 dispatch-enter">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-lg bg-zinc-900 text-zinc-300 border border-zinc-700 text-xs font-bold">🗂️ 採訪分類：${q.category}</span>
+            <span class="text-xs font-mono-tech text-zinc-400">ACT 1 · 核對原始電報並選擇發稿標題</span>
+          </div>
+
+          ${getKpiPressureBanner()}
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+            <div class="lg:col-span-6 bg-zinc-900 rounded-3xl border border-zinc-700/90 p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between text-xs border-b border-zinc-800 pb-3">
+                  <span class="font-mono-tech font-bold text-amber-400">${q.dispatchCode}</span>
+                  <span class="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 text-[11px]">原始採訪全文</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-black text-white leading-snug">${q.title}</h2>
+                <div class="bg-zinc-950/90 rounded-2xl p-4 sm:p-5 border border-zinc-800 text-sm sm:text-[15px] text-zinc-200 leading-relaxed tracking-wide">${q.rawText}</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 flex flex-col justify-center gap-4">
+              <div class="bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-800/90 rounded-3xl border-2 ${theme.border} p-5 sm:p-6 shadow-2xl transition-all duration-300 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded text-[11px] font-black tracking-wider uppercase ${theme.badge}">${opt.slotLabel}</span>
+                  <span class="text-[11px] font-mono-tech text-zinc-400">TODAY'S VIRAL · 貼文預覽</span>
+                </div>
+                <div class="text-base sm:text-lg font-black leading-snug text-white">${opt.headline}</div>
+                <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${opt.subcopy}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="text-xs sm:text-sm font-black text-white">✍️ 點選一個發稿標題方案（可切換預覽上方貼文，確認後按發布）：</div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${q.options.map((item, idx) => {
+                const selected = idx === state.previewOptionIdx;
+                return `
+                  <button onclick="previewHeadlineOption(${idx})" class="text-left p-4 rounded-2xl border-2 transition-all flex flex-col justify-between ${selected ? "bg-zinc-800/95 border-amber-400 shadow-lg shadow-amber-500/10 scale-[1.01]" : "bg-zinc-900/90 border-zinc-800 hover:border-zinc-600 opacity-85 hover:opacity-100"}">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-zinc-950 text-zinc-300 border border-zinc-700">${item.slotLabel}</span>
+                        ${selected ? `<span class="text-[11px] font-black text-amber-300">● 預覽中</span>` : ""}
+                      </div>
+                      <div class="font-bold text-white text-sm leading-snug">${item.headline}</div>
+                    </div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <button onclick="publishSelectedHeadline()" class="w-full py-4 px-6 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-zinc-950 font-black text-base sm:text-lg shadow-xl shadow-amber-500/25 transition flex items-center justify-center gap-2">
+            <span>確認發布這則貼文</span><span>🚀</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function publishSelectedHeadline() {
+      if (state.act !== "act1" || state.isTransitioning) return;
+      state.isTransitioning = true;
+      setTimeout(() => { state.isTransitioning = false; }, 450);
+      const q = state.questions[state.dayIndex];
+      const chosen = q.options[state.previewOptionIdx];
+      state.chosenOption = chosen;
+      state.crisisDecision = null;
+      state.bonusTriggered = false;
+
+      if (chosen.caution) {
+        applyDeltas(chosen.delta);
+        SoundFX.tap();
+        setAmbientStage("stage-amber");
+        state.xiaoleMood = "normal";
+        state.xiaoleOS = "不算造謠，但標題還可以更精準，來看看小涵的黃色眉批提醒！";
+        updateHud();
+        state.act = "act2_crisis";
+        render();
+        launchDanmaku((chosen.comments || []).map(c => c.text), "caution");
+      } else if (chosen.crisis) {
+        applyDeltas(chosen.delta);
+        SoundFX.alarm();
+        setAmbientStage("stage-crisis");
+        state.xiaoleMood = "shocked";
+        state.xiaoleOS = "糟了！留言區開始有人抓包數據細節，小涵拿著紅筆衝過來了……";
+        updateHud();
+        state.act = "act2_crisis";
+        render();
+        launchDanmaku((chosen.comments || []).map(c => c.text), "crisis");
+      } else {
+        const appliedDelta = { ...chosen.delta };
+        if (state.trust >= 75) {
+          appliedDelta.reach += 3;
+          state.bonusTriggered = true;
+        }
+        applyDeltas(appliedDelta);
+        SoundFX.publish();
+        setAmbientStage("stage-emerald");
+        state.xiaoleMood = "relieved";
+        state.xiaoleOS = state.bonusTriggered
+          ? "太好了！高公信力觸發口碑飛輪，額外獲得 +3 觸及加成！"
+          : "太好了！完整脈絡經得起檢驗，小涵跟專業讀者都很肯定！";
+        updateHud();
+        state.act = "act2_calm";
+        render();
+        launchDanmaku((chosen.comments || []).map(c => c.text), "positive");
+      }
+    }
+
+    function renderAct2Calm() {
+      const q = state.questions[state.dayIndex];
+      const chosen = state.chosenOption;
+
+      app.innerHTML = `
+        <div class="max-w-4xl mx-auto space-y-5 dispatch-enter">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs font-black">✅ 查證通過 · 編輯室咖啡時光劇場</span>
+            <span class="px-3 py-1 rounded-lg bg-zinc-900 text-amber-300 border border-zinc-700 text-xs font-bold">📌 識讀概念：${q.themeTag}</span>
+          </div>
+
+          ${state.bonusTriggered ? `
+            <div class="bg-emerald-950/90 border border-emerald-400/70 rounded-2xl px-4 py-3 flex items-center gap-3 shadow-lg">
+              <span class="text-xl shrink-0">🚀</span>
+              <p class="text-xs sm:text-sm text-emerald-100 font-bold">信任飛輪啟動：因讀者信任度 ≥ 75，獲得專業社群自發轉發（觸及額外 <span class="font-mono-tech text-emerald-300">+3</span>）！</p>
+            </div>
+          ` : ""}
+
+          <div class="bg-zinc-900/95 rounded-3xl border-2 border-emerald-400/60 p-5 sm:p-6 shadow-2xl relative overflow-hidden">
+            <div class="stamp-slam absolute top-4 right-4 px-3 py-1 rounded-lg border-2 border-emerald-400 text-emerald-300 font-mono-tech font-black text-xs bg-zinc-950/90">VERIFIED & PUBLISHED</div>
+            <div class="text-xs text-emerald-300 font-bold mb-1">${chosen.slotLabel}</div>
+            <h3 class="text-lg sm:text-xl font-black text-white pr-36 mb-2">${chosen.headline}</h3>
+            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${chosen.subcopy}</p>
+          </div>
+
+          <div class="bg-zinc-950/90 rounded-3xl border border-zinc-800 p-4 sm:p-5 space-y-2.5">
+            <div class="text-xs font-black text-emerald-300">💬 社群留言區即時動態：</div>
+            ${chosen.comments.map((c, i) => `
+              <div class="comment-pop bg-zinc-900 rounded-2xl p-3 border border-zinc-800 text-xs sm:text-sm flex items-start gap-2.5" style="animation-delay: ${i * 0.18}s">
+                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold text-xs shrink-0">${c.user}</span>
+                <span class="text-zinc-200">${c.text}</span>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="actor-left bg-zinc-900 rounded-2xl border border-zinc-700 p-4 flex items-center gap-3.5">
+              <div class="w-16 h-16 shrink-0 char-breathe">${getActorSVG("ken", "coffee")}</div>
+              <div>
+                <div class="text-xs font-black text-amber-300 mb-1">總編 Ken 哥（端著咖啡走過來）：</div>
+                <p class="text-xs sm:text-sm text-zinc-100 leading-relaxed">「目前觸及 ${state.reach}/${KPI_REACH_TARGET}、信任 ${state.trust}/${KPI_TRUST_TARGET}，這篇被好幾個專業社群轉發了，口碑很穩！」</p>
+              </div>
+            </div>
+            <div class="actor-right bg-zinc-900 rounded-2xl border border-emerald-500/30 p-4 flex items-center gap-3.5">
+              <div class="w-16 h-16 shrink-0 char-breathe">${getActorSVG("xiaohan", "approve")}</div>
+              <div>
+                <div class="text-xs font-black text-emerald-300 mb-1">查核員 小涵：</div>
+                <p class="text-xs sm:text-sm text-zinc-100 leading-relaxed">「今天我的紅筆完全派不上用場！你成功抓出電報裡的關鍵限制與另一方聲音，漂亮！」</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-r from-indigo-950/70 to-zinc-900 rounded-2xl border border-indigo-400/40 p-4 sm:p-5 flex items-start gap-3">
+            <span class="text-2xl shrink-0">🎓</span>
+            <div class="text-xs sm:text-sm text-indigo-100 leading-relaxed">
+              <strong class="text-amber-300 block mb-1">今日媒體識讀心法（${q.themeTag}）：</strong>${q.takeaway}
+            </div>
+          </div>
+
+          <button onclick="completeDayAndAdvance()" class="w-full py-4 px-6 rounded-2xl bg-emerald-400 hover:bg-emerald-300 active:scale-[0.99] text-zinc-950 font-black text-base shadow-xl transition flex items-center justify-center gap-2">
+            <span>${state.dayIndex >= 4 ? "完成 5 日實習考核，查看轉正結果 🏆" : `結束今日排班，進入 DAY ${state.dayIndex + 2} ▸`}</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderAct2Crisis() {
+      const q = state.questions[state.dayIndex];
+      const chosen = state.chosenOption;
+      const isCaution = Boolean(chosen && chosen.caution);
+      const highlightedRawText = q.rawText.replace(
+        q.blindspotQuote,
+        `<span class="${isCaution ? 'amber-pen-highlight' : 'red-pen-highlight'}">${q.blindspotQuote}</span>`
+      );
+      if (!isCaution) setTimeout(() => SoundFX.redPen(), 450);
+
+      app.innerHTML = `
+        <div class="max-w-4xl mx-auto space-y-4 sm:space-y-5 ${isCaution ? 'dispatch-enter' : 'stage-shake'}">
+          <div class="${isCaution ? 'bg-amber-950/90 border-2 border-amber-500/90' : 'bg-rose-950/95 border-2 border-rose-500'} rounded-2xl p-3.5 sm:p-4 shadow-2xl flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg ${isCaution ? 'bg-amber-500 text-zinc-950' : 'bg-rose-600 text-white animate-pulse'} font-black text-xs">
+                ${isCaution ? '⚠️ 精準度提醒 · 標題可以再更好' : '🚨 炎上警報 · 留言區正在抓包打臉！'}
+              </span>
+              <span class="text-xs sm:text-sm font-bold ${isCaution ? 'text-amber-100' : 'text-rose-100'}">
+                ${isCaution ? '不算造謠，但部分讀者覺得關鍵細節可以寫得更清楚！' : '貼文剛發出 10 分鐘，內行讀者紛紛指正標題與原始資料落差！'}
+              </span>
+            </div>
+            <span class="text-[11px] font-mono-tech ${isCaution ? 'text-amber-300' : 'text-rose-300'}">
+              ${isCaution ? 'PRECISION NOTE' : 'FACT-CHECK ALERT'}
+            </span>
+          </div>
+
+          <div class="bg-zinc-950/95 rounded-2xl border ${isCaution ? 'border-amber-500/40' : 'border-rose-500/40'} p-4 space-y-2">
+            <div class="text-xs font-black ${isCaution ? 'text-amber-300' : 'text-rose-400'}">
+              ${isCaution ? '💬 留言區即時回饋：' : '🔥 留言區即時質疑浪潮：'}
+            </div>
+            ${chosen.comments.map((c, i) => `
+              <div class="comment-pop ${isCaution ? 'bg-amber-950/35 border-amber-500/30' : 'bg-rose-950/40 border-rose-500/30'} rounded-xl p-2.5 border text-xs sm:text-sm flex items-start gap-2" style="animation-delay: ${i * 0.16}s">
+                <span class="px-2 py-0.5 rounded ${isCaution ? 'bg-amber-500/25 text-amber-200' : 'bg-rose-500/25 text-rose-200'} font-bold text-[11px] shrink-0">${c.user}</span>
+                <span class="${isCaution ? 'text-amber-100' : 'text-rose-100'}">${c.text}</span>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="actor-right bg-gradient-to-br from-zinc-900 via-zinc-900 ${isCaution ? 'to-amber-950/35 border-amber-400/70' : 'to-rose-950/40 border-rose-400/70'} rounded-3xl border-2 p-4 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3.5 sm:gap-4">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 char-breathe">${getActorSVG("xiaohan", isCaution ? "normal" : "redpen")}</div>
+              <div class="flex-1 bg-zinc-950/90 rounded-2xl p-3.5 border ${isCaution ? 'border-amber-400/40' : 'border-rose-400/40'}">
+                <div class="text-xs font-black ${isCaution ? 'text-amber-300' : 'text-rose-300'} mb-1">
+                  ${isCaution ? '📝 查核員 小涵（貼上黃色眉批提醒）：' : '🖊️ 查核員 小涵（拿著紅筆衝進編輯室）：'}
+                </div>
+                <p class="text-xs sm:text-sm text-white leading-relaxed font-medium">
+                  ${isCaution
+                    ? '「這篇方向不算錯，也沒到炎上程度，不過如果能把下面這行關鍵細節一起放進去，讀者就更不會誤會了。」'
+                    : '「等一下！留言區已經炸鍋了——你剛剛下標的時候，是不是漏看了原始電報裡我用紅筆畫線的這一行？」'}
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-zinc-950 rounded-2xl p-4 sm:p-5 border border-zinc-700 space-y-3">
+              <div class="flex items-center justify-between text-[11px] font-mono-tech text-zinc-400">
+                <span>📄 原始電報${isCaution ? '黃筆眉批' : '紅筆抓包'}比對（${q.dispatchCode}）</span>
+                <span class="${isCaution ? 'text-amber-400' : 'text-rose-400'} font-bold">● ${isCaution ? '黃筆標出可再補齊的細節' : '紅筆圈出被忽略的關鍵事實'}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${highlightedRawText}</p>
+              <div class="${isCaution ? 'bg-amber-950/50 border-amber-500/40 text-amber-100' : 'bg-rose-950/60 border-rose-500/40 text-rose-100'} border rounded-xl p-3 text-xs flex items-start gap-2">
+                <span class="text-base shrink-0">📌</span>
+                <div><strong class="text-amber-300">小涵${isCaution ? '眉批建議' : '紅筆批註'}（${q.themeTag}）：</strong>${q.blindspotNote}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="text-sm sm:text-base font-black text-amber-300">⚡ 危機公關抉擇：被抓包標題與事實落差後，你要怎麼處理？</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <button onclick="resolveCrisis('fix')" class="text-left p-4 sm:p-5 rounded-2xl bg-zinc-900 hover:bg-emerald-950/40 border-2 border-emerald-500/50 hover:border-emerald-400 transition shadow-lg group">
+                <div class="text-xs font-black text-emerald-300 mb-1">策略 A · 透明止血路線</div>
+                <div class="text-sm sm:text-base font-black text-white mb-1.5">${q.fixChoice.label}</div>
+                <p class="text-xs text-zinc-400 leading-relaxed">主動向讀者承認標題不夠精確，將完整數據與另一方說法置頂公開，挽回帳號公信力。</p>
+              </button>
+              <button onclick="resolveCrisis('coverup')" class="text-left p-4 sm:p-5 rounded-2xl bg-zinc-900 hover:bg-rose-950/40 border-2 border-rose-500/50 hover:border-rose-400 transition shadow-lg group">
+                <div class="text-xs font-black text-rose-300 mb-1">策略 B · 迴避冷處理路線</div>
+                <div class="text-sm sm:text-base font-black text-white mb-1.5">${q.coverupChoice.label}</div>
+                <p class="text-xs text-zinc-400 leading-relaxed">不想公開認錯或影響觸及熱度，選擇刪文、微調內文裝沒事或用通用說法帶過。</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function resolveCrisis(decision) {
+      if (state.act !== "act2_crisis" || state.isTransitioning) return;
+      state.isTransitioning = true;
+      setTimeout(() => { state.isTransitioning = false; }, 450);
+      const q = state.questions[state.dayIndex];
+      state.crisisDecision = decision;
+
+      if (decision === "fix") {
+        SoundFX.relieved();
+        setAmbientStage("stage-emerald");
+        state.xiaoleMood = "relieved";
+        state.xiaoleOS = "呼……幸好及時置頂更正，網友願意給我們一次機會！";
+        applyDeltas(q.fixChoice.delta);
+        state.act = "act2_resolved";
+        render();
+        launchDanmaku((q.fixChoice.comments || []).map(c => c.text), "salvage");
+      } else {
+        SoundFX.alarm();
+        setAmbientStage("stage-crisis");
+        state.xiaoleMood = "shocked";
+        state.xiaoleOS = "完蛋了……截圖全部被網友備份轉發，這次公關危機大爆炸！";
+        applyDeltas(q.coverupChoice.delta);
+        state.act = "act2_resolved";
+        render();
+        launchDanmaku((q.coverupChoice.comments || []).map(c => c.text), "coverup");
+      }
+    }
+
+    function renderAct2Resolved() {
+      const q = state.questions[state.dayIndex];
+      const isFix = state.crisisDecision === "fix";
+      const outcome = isFix ? q.fixChoice : q.coverupChoice;
+
+      app.innerHTML = `
+        <div class="max-w-4xl mx-auto space-y-5 dispatch-enter">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full ${isFix ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' : 'bg-rose-500/20 text-rose-300 border-rose-400/40'} border text-xs font-black">
+              ${isFix ? "🛡️ 危機公關止血成功 · 信任回升" : "💥 公關危機全面失控 · 截圖備份炎上"}
+            </span>
+            <span class="text-xs font-mono-tech text-zinc-400">ACT 2 · 危機後續結局</span>
+          </div>
+
+          <div class="bg-zinc-900 rounded-3xl border-2 ${isFix ? 'border-emerald-400/60' : 'border-rose-500'} p-5 sm:p-6 shadow-2xl relative overflow-hidden">
+            <div class="stamp-slam absolute top-4 right-4 px-3 py-1 rounded-lg border-2 ${isFix ? 'border-emerald-400 text-emerald-300' : 'border-rose-500 text-rose-300'} font-mono-tech font-black text-xs bg-zinc-950/90">
+              ${isFix ? "CORRECTION PINNED" : "SCREENSHOT BACKLASH"}
+            </div>
+            <div class="text-xs font-bold ${isFix ? 'text-emerald-300' : 'text-rose-400'} mb-1">你執行的危機處置：</div>
+            <h3 class="text-lg sm:text-xl font-black text-white pr-36 mb-3">${outcome.label}</h3>
+            <div class="space-y-2 mt-3">
+              ${outcome.comments.map((c, i) => `
+                <div class="comment-pop bg-zinc-950/90 rounded-xl p-3 border border-zinc-800 text-xs sm:text-sm flex items-start gap-2" style="animation-delay: ${i * 0.16}s">
+                  <span class="px-2 py-0.5 rounded ${isFix ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'} font-bold text-[11px] shrink-0">${c.user}</span>
+                  <span class="text-zinc-200">${c.text}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="actor-left bg-zinc-900 rounded-2xl border border-zinc-700 p-4 flex items-center gap-3.5">
+              <div class="w-16 h-16 shrink-0">${getActorSVG("ken", isFix ? "normal" : "sweat")}</div>
+              <div>
+                <div class="text-xs font-black text-amber-300 mb-1">總編 Ken 哥：</div>
+                <p class="text-xs sm:text-sm text-zinc-100 leading-relaxed">${outcome.kenLine}</p>
+              </div>
+            </div>
+            <div class="actor-right bg-zinc-900 rounded-2xl border border-zinc-700 p-4 flex items-center gap-3.5">
+              <div class="w-16 h-16 shrink-0">${getActorSVG("xiaohan", isFix ? "approve" : "sigh")}</div>
+              <div>
+                <div class="text-xs font-black text-indigo-300 mb-1">查核員 小涵：</div>
+                <p class="text-xs sm:text-sm text-zinc-100 leading-relaxed">${outcome.hanLine}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-r from-indigo-950/70 to-zinc-900 rounded-2xl border border-indigo-400/40 p-4 sm:p-5 flex items-start gap-3">
+            <span class="text-2xl shrink-0">🎓</span>
+            <div class="text-xs sm:text-sm text-indigo-100 leading-relaxed">
+              <strong class="text-amber-300 block mb-1">今日媒體識讀心法（${q.themeTag}）：</strong>${q.takeaway}
+            </div>
+          </div>
+
+          <button onclick="completeDayAndAdvance()" class="w-full py-4 px-6 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-zinc-950 font-black text-base shadow-xl transition flex items-center justify-center gap-2">
+            <span>${state.dayIndex >= 4 ? "完成 5 日實習考核，查看轉正結果 🏆" : `帶著教訓前進，進入 DAY ${state.dayIndex + 2} ▸`}</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function completeDayAndAdvance() {
+      if ((state.act !== "act2_calm" && state.act !== "act2_resolved") || state.isTransitioning) return;
+      state.isTransitioning = true;
+      setTimeout(() => { state.isTransitioning = false; }, 450);
+      SoundFX.tap();
+      const q = state.questions[state.dayIndex];
+      const balancedOpt = q.options.find(o => !o.crisis) || q.options[2];
+      const trapOpt = q.options.find(o => o.crisis) || q.options[0];
+
+      state.history.push({
+        day: state.dayIndex + 1,
+        questionId: q.id,
+        category: q.category,
+        themeTag: q.themeTag,
+        headline: state.chosenOption.headline,
+        triggeredCrisis: state.chosenOption.crisis,
+        isCaution: Boolean(state.chosenOption.caution),
+        crisisDecision: state.crisisDecision,
+        parallelHeadline: state.chosenOption.crisis ? balancedOpt.headline : trapOpt.headline,
+        parallelNote: state.chosenOption.crisis
+          ? "若當初採用完整脈絡標題，可一次通過查核並穩健累積信任，但單篇觸及漲幅較溫和。"
+          : "若當初採用此高仿真陷阱標題，短期觸及會快速衝高，但會立刻引來小涵紅筆抓包與留言質疑！"
+      });
+
+      if (state.dayIndex < 4) {
+        state.dayIndex += 1;
+        const nextQ = state.questions[state.dayIndex];
+        state.previewOptionIdx = 0;
+        state.chosenOption = null;
+        state.crisisDecision = null;
+        state.bonusTriggered = false;
+        state.xiaoleMood = "normal";
+        state.xiaoleOS = `DAY ${state.dayIndex + 1} 目標觸及 ${KPI_REACH_TARGET}、信任 ${KPI_TRUST_TARGET}：${nextQ.title}`;
+        state.act = "act1";
+        setAmbientStage("stage-calm");
+        updateHud();
+        render();
+      } else {
+        state.act = "ending";
+        setAmbientStage("stage-calm");
+        updateHud();
+        render();
+      }
+    }
+
+    function toggleEndingParallel() {
+      SoundFX.tap();
+      state.endingParallelView = !state.endingParallelView;
+      renderEnding(false);
+    }
+
+    function copyOfficialBulletin(reportText) {
+      SoundFX.tap();
+      const textarea = document.createElement("textarea");
+      textarea.value = reportText;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        const toast = document.getElementById("copy-toast");
+        if (toast) {
+          toast.classList.remove("hidden");
+          setTimeout(() => toast.classList.add("hidden"), 2600);
+        }
+      } catch (e) {}
+      document.body.removeChild(textarea);
+    }
+
+    function renderEnding(playAudio = true) {
+      if (playAudio) {
+        SoundFX.fanfare();
+        savePlayedIds(state.questions.map(q => q.id));
+      }
+
+      const kpiPassed = state.reach >= KPI_REACH_TARGET;
+      const trustSolid = state.trust >= KPI_TRUST_TARGET;
+      const dialogueHigh = state.dialogue >= 80;
+      const crisisCount = state.history.filter(h => h.triggeredCrisis && !h.isCaution).length;
+      const serialNum = String(Math.floor(100 + Math.random() * 899));
+
+      let doc = null;
+
+      if (kpiPassed && trustSolid) {
+        const bonusTag = dialogueHigh ? "｜加頒「優質風氣推手」" : "";
+        doc = {
+          isAward: true,
+          docTypeTag: "人事轉正核定書 · FULL-TIME OFFER",
+          headerTitle: "今日爆點編輯部・正式轉正核定書",
+          awardName: `✅ 正式轉正${bonusTag}`,
+          docNumber: `TV-HR-115W-PASS-${serialNum}`,
+          recipient: "實習生 小樂（考核期滿・核准轉正）",
+          classification: "人事室正本存查（副本公告於編輯室）",
+          paperBg: "bg-gradient-to-br from-amber-50 via-stone-100 to-amber-100/90 text-zinc-900",
+          outerBorder: "border-amber-400",
+          innerBorder: "border-amber-600/40",
+          accentText: "text-amber-800",
+          stampBorder: "border-emerald-700 text-emerald-700 bg-emerald-50/90",
+          stampText: dialogueHigh ? "🏆 正式轉正・優質風氣推手" : "✅ 核准轉正・雙標達成",
+          subject: dialogueHigh
+            ? "經五日實習考核，觸及與讀者信任兩項指標同時達標，且網路風氣達 80 以上。核准正式轉正，並加頒「優質風氣推手」榮譽！"
+            : "經五日實習考核，觸及與讀者信任兩項指標同時達標，兼顧流量與公信力，決議核准正式轉正為社群編輯。",
+          actionTitle: "【核定結果與敘薪說明】",
+          actionBoxBg: "bg-amber-200/50 border-amber-500/40 text-amber-950",
+          actionContent: dialogueHigh
+            ? "下週一起正式轉正任用為社群編輯，並加頒「優質風氣推手」獎狀與編輯部首選獎金。"
+            : "下週一起正式轉正任用為社群編輯，享有完整正職薪資與福利待遇。",
+          hanSign: "「兩項硬指標都穩穩守住了，你沒有為了衝流量把原則賣掉，這樣轉正我舉雙手贊成。」",
+          hanStamp: "核簽：同意轉正",
+          kenSign: "「漂亮！能同時把觸及衝過 78 又守住 80 公信力，你就是編輯室要找的人，歡迎正式入職！」",
+          kenStamp: "批示：正式錄用"
+        };
+      } else if (!kpiPassed && trustSolid) {
+        doc = {
+          isAward: true,
+          docTypeTag: "人事特別核定書 · SPECIAL HIRE",
+          headerTitle: "今日爆點編輯部・破格錄取核定書",
+          awardName: "🛡️ 破格錄取（培訓觸及技巧）",
+          docNumber: `TV-HR-115W-SPEC-${serialNum}`,
+          recipient: "實習生 小樂（高公信力特別核定組）",
+          classification: "人事室與總編輯聯合核定",
+          paperBg: "bg-gradient-to-br from-sky-50 via-stone-100 to-indigo-50/90 text-zinc-900",
+          outerBorder: "border-sky-400",
+          innerBorder: "border-sky-600/40",
+          accentText: "text-sky-800",
+          stampBorder: "border-sky-700 text-sky-700 bg-sky-50/90",
+          stampText: "🛡️ 破格錄取・公信力肯定",
+          subject: `雖本週觸及（${state.reach}）未達 ${KPI_REACH_TARGET} 門檻，但讀者信任度守穩 ${state.trust}（≥ 80）。高公信力難能可貴，決議破格錄取並安排培訓提高觸及之技巧。`,
+          actionTitle: "【核定結果與培訓安排】",
+          actionBoxBg: "bg-sky-200/50 border-sky-500/40 text-sky-950",
+          actionContent: "核准破格錄取為正職社群編輯；入職後將由總編親自指導「高質感下標與觸及放大」內部培訓。",
+          hanSign: "「現在要找一個不亂帶風向、守得住公信力的新人太難了，觸及技巧可以學，誠信才是最珍貴的！」",
+          hanStamp: "強力推薦錄取",
+          kenSign: "「雖然觸及差了一點點，但看在你公信力這麼穩的份上，算你破格過關！下週起跟我練下標。」",
+          kenStamp: "批示：破格錄用"
+        };
+      } else if (kpiPassed && state.trust >= 70 && state.trust <= 79) {
+        doc = {
+          isAward: false,
+          docTypeTag: "實習考核延長通知 · PROBATION EXTENDED",
+          headerTitle: "今日爆點編輯部・延長實習（觀察期）通知",
+          awardName: "⏳ 延長實習（觀察期）",
+          docNumber: `TV-HR-115W-EXT-${serialNum}`,
+          recipient: "實習生 小樂（進入延長觀察期）",
+          classification: "編輯室主管會簽・本人簽收",
+          paperBg: "bg-gradient-to-br from-orange-50 via-amber-50 to-stone-100 text-zinc-900",
+          outerBorder: "border-orange-500",
+          innerBorder: "border-orange-600/40",
+          accentText: "text-orange-800",
+          stampBorder: "border-orange-700 text-orange-700 bg-orange-50/90",
+          stampText: "⏳ 延長觀察・加強公信力",
+          subject: `本週流量表現達標（觸及 ${state.reach} ≥ ${KPI_REACH_TARGET}），但讀者信任度僅 ${state.trust}（落於 70～79 區間，未達 80 標準）。決議延長實習進入觀察期，多訓練提升公信力。`,
+          actionTitle: "【觀察期要求與複審條件】",
+          actionBoxBg: "bg-orange-200/50 border-orange-500/40 text-orange-950",
+          actionContent: "暫緩轉正，實習期延長並進入觀察期；需完成查核員小涵指導之「事實核對與分母檢視」特訓後方可再次申請轉正複審。",
+          hanSign: "「你抓流量的手感很好，但公信力卡在 70～79 還差臨門一腳，再磨一陣子把查證習慣養穩吧。」",
+          hanStamp: "附註：需加強查證",
+          kenSign: "「KPI 確實達標了，這點我肯定你；但公信力沒過 80 我不敢讓你獨立扛主帳，先延長觀察再拚轉正！」",
+          kenStamp: "批示：延長觀察期"
+        };
+      } else {
+        doc = {
+          isAward: false,
+          docTypeTag: "實習終止通知書 · TERMINATION NOTICE",
+          headerTitle: "今日爆點編輯部・實習不予通過通知書",
+          awardName: "❌ 不予通過（終止實習）",
+          docNumber: `TV-HR-115W-FAIL-${serialNum}`,
+          recipient: "實習生 小樂（實習關係終止）",
+          classification: "人事室密件・即日生效",
+          paperBg: "bg-gradient-to-br from-rose-50 via-stone-100 to-rose-100/90 text-zinc-900",
+          outerBorder: "border-rose-600",
+          innerBorder: "border-rose-800/40",
+          accentText: "text-rose-800",
+          stampBorder: "border-rose-800 text-rose-800 bg-rose-100/95",
+          stampText: "❌ 不予轉正・終止實習",
+          subject: state.trust < 70
+            ? `考核期間因公信力嚴重崩盤（讀者信任度 ${state.trust} < 70，累計觸發 ${crisisCount} 次紅筆警報），引發民眾強烈抱怨與商譽受損，決議不予通過並立即終止實習。`
+            : `考核結束，觸及（${state.reach} < ${KPI_REACH_TARGET}）與讀者信任度（${state.trust} < ${KPI_TRUST_TARGET}）兩項指標皆未達標，決議不予通過並終止實習。`,
+          actionTitle: "【終止實習與交接事項】",
+          actionBoxBg: "bg-rose-200/70 border-rose-600/50 text-rose-950",
+          actionContent: "即日終止實習關係，不予轉正。請於今日下班前繳回編輯室門禁卡與粉專管理權限，完成相關貼文與資料交接。",
+          hanSign: "「這已經不只是粗心而已了。公信力一旦崩盤，讀者不會再給第二次機會，希望這次教訓能讓你真正記住媒體責任。」",
+          hanStamp: "駁回：違反查核底線",
+          kenSign: "「公司沒辦法承擔這樣的公關風險與民眾抱怨，我們只能決定不予轉正。收拾好東西，今天就到這裡吧。」",
+          kenStamp: "批示：不予錄用"
+        };
+      }
+
+      const shareSummary = `【TODAY'S VIRAL 實習考核結算公文】\n發文字號：${doc.docNumber}\n核定結果：${doc.awardName}\n戰績指標：觸及 ${state.reach}/100 (KPI ${KPI_REACH_TARGET})｜讀者信任 ${state.trust}/100 (目標 ${KPI_TRUST_TARGET})｜網路風氣 ${state.dialogue}/100\n處置說明：${doc.actionContent}`;
+
+      app.innerHTML = `
+        <div class="max-w-5xl mx-auto space-y-6 dispatch-enter pb-6">
+          <div class="${doc.paperBg} rounded-3xl border-4 ${doc.outerBorder} p-2 sm:p-3 shadow-2xl relative overflow-hidden">
+            <div class="rounded-2xl border-2 border-dashed ${doc.innerBorder} p-4 sm:p-7 space-y-5 relative">
+              <div class="stamp-slam sm:absolute sm:top-6 sm:right-6 inline-block px-3.5 py-1.5 rounded-xl border-2 ${doc.stampBorder} font-black text-xs sm:text-sm tracking-wider shadow-md select-none">${doc.stampText}</div>
+              <div class="border-b-2 border-zinc-900/15 pb-4 space-y-2 pr-0 sm:pr-56">
+                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-zinc-900 text-amber-300 font-mono-tech text-[10px] sm:text-xs font-bold tracking-wider">
+                  <span>OFFICIAL BULLETIN</span><span>·</span><span>${doc.docTypeTag}</span>
+                </div>
+                <h2 class="text-xl sm:text-3xl font-black tracking-tight text-zinc-950">${doc.headerTitle}</h2>
+                <div class="text-2xl sm:text-3xl font-black ${doc.accentText}">${doc.awardName}</div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs bg-white/75 rounded-2xl p-3.5 border border-zinc-900/10">
+                <div><span class="text-zinc-500 font-bold block">發文字號</span><span class="font-mono-tech font-black text-zinc-900">${doc.docNumber}</span></div>
+                <div><span class="text-zinc-500 font-bold block">受文者</span><span class="font-bold text-zinc-900">${doc.recipient}</span></div>
+                <div><span class="text-zinc-500 font-bold block">核發日期與傳閱範圍</span><span class="font-bold text-zinc-900">本週五結算日｜${doc.classification}</span></div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="text-xs font-black tracking-wider text-zinc-600 uppercase">【主旨】</div>
+                <p class="text-sm sm:text-base font-bold text-zinc-900 leading-relaxed bg-white/60 p-3.5 rounded-xl border border-zinc-900/10">${doc.subject}</p>
+              </div>
+              <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+                <div class="bg-zinc-900 text-white rounded-2xl p-3 sm:p-4 text-center shadow-inner">
+                  <div class="text-[11px] text-zinc-400 mb-0.5">📈 觸及熱度 (KPI ${KPI_REACH_TARGET})</div>
+                  <div class="text-xl sm:text-2xl font-black font-mono-tech ${kpiPassed ? 'text-emerald-400' : 'text-rose-400'}">${state.reach}<span class="text-xs text-zinc-400">/100</span></div>
+                  <div class="text-[10px] font-bold mt-0.5 ${kpiPassed ? 'text-emerald-300' : 'text-rose-300'}">${kpiPassed ? "✔ 達成業績門檻" : "✘ 未達 78 門檻"}</div>
+                </div>
+                <div class="bg-zinc-900 text-white rounded-2xl p-3 sm:p-4 text-center shadow-inner">
+                  <div class="text-[11px] text-zinc-400 mb-0.5">🛡️ 讀者信任度 (目標 ${KPI_TRUST_TARGET})</div>
+                  <div class="text-xl sm:text-2xl font-black font-mono-tech ${trustSolid ? 'text-emerald-400' : state.trust >= 70 ? 'text-amber-400' : 'text-rose-400'}">${state.trust}<span class="text-xs text-zinc-400">/100</span></div>
+                  <div class="text-[10px] font-bold mt-0.5 text-zinc-300">紅筆抓包 ${crisisCount} 次</div>
+                </div>
+                <div class="bg-zinc-900 text-white rounded-2xl p-3 sm:p-4 text-center shadow-inner">
+                  <div class="text-[11px] text-zinc-400 mb-0.5">💬 網路風氣</div>
+                  <div class="text-xl sm:text-2xl font-black font-mono-tech ${dialogueHigh ? 'text-amber-300' : 'text-sky-400'}">${state.dialogue}<span class="text-xs text-zinc-400">/100</span></div>
+                  <div class="text-[10px] font-bold mt-0.5 text-zinc-300">${dialogueHigh ? "🌟 達加頒標準 (≥80)" : "五日綜合評估"}</div>
+                </div>
+              </div>
+              <div class="rounded-2xl border-2 p-4 ${doc.actionBoxBg} space-y-1">
+                <div class="text-xs font-black tracking-wider">${doc.actionTitle}</div>
+                <p class="text-sm sm:text-base font-black leading-relaxed">${doc.actionContent}</p>
+              </div>
+              <div class="space-y-2 pt-1">
+                <div class="text-xs font-black tracking-wider text-zinc-600 uppercase">【編輯室主管與查核組會簽欄】</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  <div class="bg-white/85 rounded-2xl p-3.5 border border-zinc-900/15 flex items-start gap-3">
+                    <div class="w-14 h-14 shrink-0">${getActorSVG("xiaohan", doc.isAward ? "approve" : "redpen")}</div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                        <span class="text-xs font-black text-indigo-900">查核員 小涵</span>
+                        <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-300 text-[10px] font-black">${doc.hanStamp}</span>
+                      </div>
+                      <p class="text-xs text-zinc-800 leading-relaxed">${doc.hanSign}</p>
+                    </div>
+                  </div>
+                  <div class="bg-white/85 rounded-2xl p-3.5 border border-zinc-900/15 flex items-start gap-3">
+                    <div class="w-14 h-14 shrink-0">${getActorSVG("ken", kpiPassed && trustSolid ? "excited" : "sweat")}</div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                        <span class="text-xs font-black text-amber-900">總編輯 Ken 哥</span>
+                        <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black">${doc.kenStamp}</span>
+                      </div>
+                      <p class="text-xs text-zinc-800 leading-relaxed">${doc.kenSign}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-zinc-900/15 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="font-mono-tech text-zinc-600">※ 本公文由《TODAY'S VIRAL》編輯部自動核發</span>
+                <div class="flex items-center gap-2">
+                  <span id="copy-toast" class="hidden px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold text-[11px]">✅ 已複製公文戰報！</span>
+                  <button onclick='copyOfficialBulletin(${JSON.stringify(shareSummary)})' class="px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-amber-300 font-bold text-xs transition shadow">📋 一鍵複製公文戰報</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="corkboard-bg rounded-3xl border-2 border-amber-900/60 p-5 sm:p-7 shadow-2xl space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-3">
+              <div>
+                <h3 class="text-lg sm:text-xl font-black text-amber-200 flex items-center gap-2"><span>📌 編輯室五日發稿剪報牆</span></h3>
+                <p class="text-xs text-zinc-400 mt-0.5">${state.endingParallelView ? "🌌 目前顯示「平行宇宙路線」：看看如果當初選了另一種切角會發生什麼事！" : "檢視這五天你發出的每一則頭條，以及小涵的紅筆查核紀錄："}</p>
+              </div>
+              <button onclick="toggleEndingParallel()" class="px-4 py-2 rounded-xl text-xs font-black transition border shrink-0 ${state.endingParallelView ? "bg-indigo-600 text-white border-indigo-400 shadow-lg" : "bg-zinc-900 text-indigo-300 border-indigo-500/40 hover:bg-zinc-800"}">
+                ${state.endingParallelView ? "📰 切回本局實際剪報" : "🌌 切換平行宇宙對照"}
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${state.history.map((item, i) => {
+                const tilt = i % 2 === 0 ? "-rotate-[0.5deg]" : "rotate-[0.5deg]";
+                let statusPill = `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">✅ 一次過關 · 無紅筆</span>`;
+                if (item.isCaution && item.crisisDecision === "fix") statusPill = `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">📝 黃筆眉批 → 置頂補齊</span>`;
+                else if (item.isCaution && item.crisisDecision === "coverup") statusPill = `<span class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 text-[10px] font-bold">⚠️ 黃筆眉批 → 未作更正</span>`;
+                else if (item.triggeredCrisis && item.crisisDecision === "fix") statusPill = `<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">🖊️ 紅筆抓包 → 置頂更正</span>`;
+                else if (item.triggeredCrisis && item.crisisDecision === "coverup") statusPill = `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">💥 紅筆抓包 → 炎上受挫</span>`;
+                return `
+                  <div class="bg-zinc-900/95 rounded-2xl p-4 border ${state.endingParallelView ? 'border-indigo-500/50' : 'border-zinc-700'} shadow-lg relative ${tilt} hover:rotate-0 transition-transform">
+                    <div class="w-3 h-3 rounded-full ${state.endingParallelView ? 'bg-indigo-400' : 'bg-rose-500'} border border-white/50 mx-auto -mt-5 mb-2"></div>
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                      <span class="text-[11px] font-mono-tech font-bold text-amber-300">DAY ${item.day} · ${item.themeTag}</span>
+                      ${state.endingParallelView ? `<span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-bold">🌌 平行路線對照</span>` : statusPill}
+                    </div>
+                    <div class="font-bold text-white text-sm sm:text-base leading-snug">${state.endingParallelView ? item.parallelHeadline : item.headline}</div>
+                    ${state.endingParallelView ? `<p class="mt-2 text-xs text-indigo-200/90 bg-indigo-950/60 p-2.5 rounded-xl border border-indigo-500/30 leading-relaxed">${item.parallelNote}</p>` : ""}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="bg-zinc-900 rounded-3xl border border-zinc-800 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-xs sm:text-sm text-zinc-300"><strong class="text-amber-300">📚 題庫進度：</strong>目前已探索 ${getPlayedIds().length} / ${QUESTION_BANK.length} 題</div>
+            <div class="flex gap-2.5 w-full sm:w-auto shrink-0">
+              <button onclick="returnToIntro()" class="flex-1 sm:flex-initial py-3 px-5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-sm transition">返回特刊封面</button>
+              <button onclick="startNewShift()" class="flex-1 sm:flex-initial py-3 px-6 rounded-2xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-sm sm:text-base shadow-lg transition">🔄 抽全新 5 題再玩一局</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openRestartModal() {
+      SoundFX.tap();
+      const m = document.getElementById("restart-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeRestartModal() {
+      const m = document.getElementById("restart-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderIntroAct();
+    });
+  </script>
+</body>
+</html>
